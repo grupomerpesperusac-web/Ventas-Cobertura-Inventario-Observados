@@ -293,22 +293,26 @@ tr.pk-r-riesgo{background:#fffbeb;box-shadow:inset 4px 0 0 #d97706;}
 .ep-chip b{font-size:12px;color:var(--text);} .ep-chip small{font-size:9px;font-weight:500;color:#64748b;}
 .ep-chip:hover{border-color:#94a3b8;} .ep-chip.on{background:#1e3a8a;border-color:#1e3a8a;color:#fff;} .ep-chip.on b,.ep-chip.on small{color:#fff;}
 .ep-chip-al b{color:#b45309;} .ep-chip-ob b{color:#b91c1c;}
-.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin-bottom:8px;}
-.ep-card{background:var(--bg2);border:1.5px solid var(--line);border-left:4px solid #94a3b8;border-radius:10px;padding:10px 12px;font-size:11px;display:flex;flex-direction:column;gap:5px;}
+/* tarjetas en fila (una debajo de otra): menos altura, más información en horizontal */
+.ep-grid{display:flex;flex-direction:column;gap:7px;margin-bottom:8px;}
+.ep-card{background:var(--bg2);border:1.5px solid var(--line);border-left:5px solid #94a3b8;border-radius:9px;padding:8px 12px;font-size:11px;display:grid;grid-template-columns:minmax(280px,1.35fr) minmax(220px,1fr) minmax(340px,1.5fr) auto;gap:6px 18px;align-items:start;}
 .ep-k-ENT{border-left-color:#16a34a;} .ep-k-RUTA{border-left-color:#2563eb;} .ep-k-PRG{border-left-color:#0ea5e9;} .ep-k-PROC{border-left-color:#f59e0b;} .ep-k-OBS{border-left-color:#dc2626;} .ep-k-REC{border-left-color:#7c3aed;} .ep-k-ANU{border-left-color:#cbd5e1;opacity:.8;}
 .ep-has-al{box-shadow:0 0 0 1.5px #fde68a;}
-.ep-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;} .ep-t{font-size:12px;color:var(--text);line-height:1.3;word-break:break-word;}
+.ep-a,.ep-b,.ep-c{display:flex;flex-direction:column;gap:3px;min-width:0;} .ep-d{display:flex;justify-content:flex-end;}
+.ep-t{font-size:12px;color:var(--text);line-height:1.25;word-break:break-word;}
 .ep-m,.ep-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--text2);} .ep-sm{font-size:10px;color:#64748b;}
-.ep-amt{font-size:15px;font-weight:800;color:var(--text);} .ep-u{font-size:10px;font-weight:500;color:#94a3b8;}
-.ep-stages{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:3px 0;}
+.ep-amt{font-size:15px;font-weight:800;color:var(--text);line-height:1.1;} .ep-u{font-size:10px;font-weight:500;color:#94a3b8;}
+.ep-stages{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:0;}
 .ep-st{display:flex;flex-direction:column;gap:2px;min-width:0;} .ep-st i{display:block;height:6px;border-radius:3px;background:#e2e8f0;}
-.ep-st span{font-size:8.5px;font-weight:700;color:#64748b;line-height:1.1;} .ep-st em{font-size:8px;font-style:normal;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ep-st span{font-size:9px;font-weight:700;color:#64748b;line-height:1.1;white-space:nowrap;} .ep-st em{font-size:8.5px;font-style:normal;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ep-ok i{background:#22c55e;} .ep-cur i{background:#3b82f6;} .ep-err i{background:#ef4444;} .ep-err span{color:#b91c1c;} .ep-ok span{color:#15803d;}
-.ep-obs{font-size:10.5px;color:#7f1d1d;background:#fef2f2;border-radius:6px;padding:4px 7px;}
-.ep-prod{font-size:10.5px;color:var(--text2);border-top:1px dashed var(--line);padding-top:4px;}
-.ep-al{font-size:10.5px;border-radius:6px;padding:4px 7px;} .ep-al-r{background:#fee2e2;color:#991b1b;} .ep-al-a{background:#fef3c7;color:#92400e;}
-.ep-cm{font-size:10.5px;color:var(--text2);} .ep-cm summary{cursor:pointer;font-weight:700;color:#475569;font-size:10.5px;} .ep-cm div{margin-top:3px;}
-.ep-al-i{background:#f1f5f9;color:#64748b;}
+.ep-obs{font-size:10.5px;color:#7f1d1d;background:#fef2f2;border-radius:6px;padding:3px 7px;}
+.ep-prod{font-size:10.5px;color:var(--text2);line-height:1.3;} .ep-prod div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ep-x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px 8px;align-items:flex-start;border-top:1px dashed var(--line);padding-top:5px;}
+.ep-al{font-size:10.5px;border-radius:6px;padding:3px 8px;} .ep-al-r{background:#fee2e2;color:#991b1b;} .ep-al-a{background:#fef3c7;color:#92400e;} .ep-al-i{background:#f1f5f9;color:#64748b;}
+.ep-cm{font-size:10.5px;color:var(--text2);flex:1 1 100%;} .ep-cm summary{cursor:pointer;font-weight:700;color:#475569;font-size:10.5px;} .ep-cmb{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:3px 16px;margin-top:4px;}
+@media(max-width:1250px){.ep-card{grid-template-columns:1fr 1fr;} .ep-c{grid-column:1/-1;} .ep-d{justify-content:flex-start;}}
+@media(max-width:700px){.ep-card{grid-template-columns:1fr;}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </head>
@@ -1758,7 +1762,7 @@ tr.pk-r-riesgo{background:#fffbeb;box-shadow:inset 4px 0 0 #d97706;}
   <button class="btn btn-p" id="ep-btn" onclick="embActualizar()">☁️ Actualizar desde Drive</button>
   <button class="btn btn-g" onclick="epExportar()">⬇ Excel (lo que ves)</button>
   <button class="btn btn-o" onclick="epLimpiar()">✖ Limpiar filtros</button>
-  <span class="chip c-gris" id="ep-ver">Estatus v45</span>
+  <span class="chip c-gris" id="ep-ver">Estatus v46</span>
   <span id="ep-asof" style="font-size:11px;color:#334155;"></span>
 </div>
 <div id="ep-msg" style="font-size:11px;font-weight:700;margin-bottom:6px;"></div>
@@ -9421,7 +9425,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 // El ESPE (SIG) manda: universo, fecha y estatus. Confirmaciones, Tránsito, Mybees y Base diaria (se llenan a mano) y RPTR / Docs relacionados (SIG)
 // se muestran como COMPLEMENTO, y se marca con ⚠ cuando difieren del ESPE. Solo LEE EMB.*; no modifica otras pestañas.
 // ===================================================
-var EP={sig:'',rows:[],vista:[],lim:60,g:'',T:null,ixk:{}};
+var EP={sig:'',rows:[],vista:[],lim:40,g:'',T:null,ixk:{}};
 var EP_G={ENT:'Entregado',RUTA:'En tránsito / programado',PEND:'En proceso',OBS:'Observado',REC:'Rechazo',ANU:'Anulado',SIN:'Sin estatus'};
 var EP_GC={ENT:'c-verde',RUTA:'c-azul',PEND:'c-amber',OBS:'c-rojo',REC:'c-morado',ANU:'c-gris',SIN:'c-gris'};
 var EP_CK=[['','Todos'],['PROC','En proceso'],['OBS','Observados'],['PRG','Programados'],['RUTA','En ruta'],['ENT','Entregados'],['REC','Rechazos'],['ALERT','Con alerta'],['ANU','Anulados']];
@@ -9542,7 +9546,7 @@ function epSig(){ return [EMB.loadedAt?EMB.loadedAt.getTime():0,(D.obsProductos|
 function epRango(n){ var h=_preHoy(), a=document.getElementById('ep-d1'), b=document.getElementById('ep-d2'); if(!a||!b) return; if(n===0){ a.value=''; b.value=''; } else { b.value=h; a.value=_preSumDias(h,-(n-1)); } epRender(true); }
 var _epT=null; function epBuscar(){ clearTimeout(_epT); _epT=setTimeout(function(){ epRender(true); },180); }
 function epGrupo(g){ EP.g=(EP.g===g)?'':g; epRender(true); }
-function epMas(){ EP.lim+=60; epRender(false); }
+function epMas(){ EP.lim+=40; epRender(false); }
 function epLimpiar(){ ['ep-q','ep-cc','ep-canal','ep-cat','ep-ven','ep-est'].forEach(function(i){ var e=document.getElementById(i); if(e) e.value=''; }); EP.g=''; epRender(true); }
 function epVisible(){ var p=document.getElementById('pane-est'); return !!(p&&p.classList.contains('on')); }
 function epEstadoSrc(){
@@ -9553,7 +9557,7 @@ function _epOpts(id,map,all,sel){ var e=document.getElementById(id); if(!e) retu
 function epCard(r){
   var gc=EP_GC[r.g]||'c-gris', st='', i, code=(r.lines&&r.lines[0]&&r.lines[0].c)||'';
   for(i=0;i<6;i++) st+='<div class="ep-st ep-'+r.et[i]+'" title="'+EP_ST[i]+(r.ett[i]?' · '+_preE(r.ett[i]):'')+'"><i></i><span>'+EP_ST[i]+'</span><em>'+_preE(r.ett[i]||'')+'</em></div>';
-  var prod=r.lines&&r.lines.length?r.lines.slice(0,3).map(function(x){return '<div><b>'+_preE(x.c)+'</b> '+_preE(String(x.d||'').slice(0,46))+(x.u?' <span class="ep-u">×'+x.u+'</span>':'')+'</div>';}).join('')+(r.lines.length>3?'<div class="ep-u">+'+(r.lines.length-3)+' producto(s) más</div>':''):(r.prod?'<div>'+_preE(r.prod)+'</div>':'<div class="ep-u">Sin detalle de productos (carga el RPTR)</div>');
+  var prod=r.lines&&r.lines.length?r.lines.slice(0,2).map(function(x){return '<div><b>'+_preE(x.c)+'</b> '+_preE(String(x.d||'').slice(0,46))+(x.u?' <span class="ep-u">×'+x.u+'</span>':'')+'</div>';}).join('')+(r.lines.length>2?'<div class="ep-u">+'+(r.lines.length-2)+' producto(s) más</div>':''):(r.prod?'<div>'+_preE(r.prod)+'</div>':'<div class="ep-u">Sin detalle de productos (carga el RPTR)</div>');
   var al=r.al.map(function(a){ return '<div class="ep-al ep-al-'+a.lv+'">'+(a.lv==='i'?'ℹ ':'⚠ ')+_preE(a.t)+'</div>'; }).join('');
   // complementos (lo que dicen los demás drives)
   var cm=[], o=r.o, d, kd;
@@ -9563,20 +9567,22 @@ function epCard(r){
   if(r.guia||r.placa) cm.push('<div><span class="chip c-verde">RPTR</span> '+(r.guia?'Guía '+_preE(r.guia)+(r.fg?' ('+_epDM(r.fg)+')':''):'sin guía')+(r.placa?' · '+_preE(r.placa):'')+(r.chofer?' · '+_preE(r.chofer):'')+'</div>');
   if(r.docs&&r.docs.length) cm.push('<div><span class="chip c-verde">Docs rel.</span> '+r.docs.slice(0,4).map(function(x){ return (x.cm==='211'?'GR ':x.cm==='231'?'Pedido ':'Doc '+_preE(x.cm)+' ')+_preE(x.pe)+'-'+_preE(x.n)+(x.f?' ('+_epDM(x.f)+')':''); }).join(' · ')+'</div>');
   var es=EMB.est&&EMB.est[r.k]; if(es&&(es.m||es.n)) cm.push('<div><span class="chip c-morado">Embudo (manual)</span> '+_preE(EMB_MOT[es.m]||'')+(es.n?' · '+_preE(es.n):'')+(es.por?' <span class="ep-u">'+_preE(es.por)+'</span>':'')+'</div>');
+  var obsB=(r.g==='OBS'||r.obs)?'<div class="ep-obs">'+(r.obsT?'<span class="chip '+(r.obsSS?'c-rojo':'c-amber')+'">'+_preE(r.obsT)+'</span> ':'')+_preE(r.obs)+(r.sg&&r.sg.pr&&r.g==='OBS'?' <span class="ep-u">· '+_preE(r.sg.pr)+'</span>':'')+'</div>':'';
   return '<div class="ep-card ep-k-'+r.ck+(r.alert?' ep-has-al':'')+'">'+
-    '<div class="ep-h"><div class="ep-t">Pedido <b>'+_preE(r.canal)+'</b> '+_preE(r.ped)+(code?' <span class="ep-u">· '+_preE(code)+'</span>':'')+'</div><span class="chip '+gc+'" title="Estatus según '+(r.src==='ESPE'?'el ESPE (SIG)':r.src==='TRANS'?'Tránsito (no está en el ESPE)':'Confirmaciones (referencial)')+'">'+_preE(r.lbl)+'</span></div>'+
-    '<div class="ep-m"><span>📅 '+_epDM(r.f)+(_epDH(r.fh)?' · estatus '+_preE(_epDH(r.fh)):'')+'</span>'+(r.src!=='ESPE'?'<span class="chip c-gris" title="Este pedido no está en el ESPE">sin ESPE</span>':'')+'</div>'+
-    '<div class="ep-r"><span>👤 <b>'+_preE(r.cli||'—')+'</b></span>'+(r.dni?'<span>'+_preE(r.dni)+'</span>':'')+'</div>'+
-    '<div class="ep-r ep-sm"><span>Vendedor: '+_preE(r.ven||'—')+'</span><span>C. costo: '+_preE(r.cc1)+'</span><span>'+_preE(r.dis||'—')+'</span></div>'+
-    '<div class="ep-amt">'+(r.imp!=null?(r.g==='ANU'?'<span style="color:#9ca3af;">'+_embS(r.imp)+'</span>':_embM(r.imp)):'<span style="color:#cbd5e1;">sin importe</span>')+(r.cats&&r.cats.length?' <span class="ep-u">'+_preE(r.cats.join(' · '))+'</span>':'')+'</div>'+
-    '<div class="ep-stages">'+st+'</div>'+
-    ((r.g==='OBS'||r.obs)?'<div class="ep-obs">'+(r.obsT?'<span class="chip '+(r.obsSS?'c-rojo':'c-amber')+'">'+_preE(r.obsT)+'</span> ':'')+_preE(r.obs)+(r.sg&&r.sg.pr&&r.g==='OBS'?' <span class="ep-u">· '+_preE(r.sg.pr)+'</span>':'')+'</div>':'')+
-    '<div class="ep-prod">'+prod+'</div>'+al+
-    (cm.length?'<details class="ep-cm"><summary>Otros drives y documentos ('+cm.length+')</summary>'+cm.join('')+'</details>':'')+'</div>';
+    '<div class="ep-a">'+
+      '<div class="ep-t">Pedido <b>'+_preE(r.canal)+'</b> '+_preE(r.ped)+(code?' <span class="ep-u">· '+_preE(code)+'</span>':'')+'</div>'+
+      '<div class="ep-m"><span>📅 '+_epDM(r.f)+(_epDH(r.fh)?' · estatus '+_preE(_epDH(r.fh)):'')+'</span>'+(r.src!=='ESPE'?'<span class="chip c-gris" title="Este pedido no está en el ESPE">sin ESPE</span>':'')+'</div>'+
+      '<div class="ep-r"><span>👤 <b>'+_preE(r.cli||'—')+'</b></span>'+(r.dni?'<span>'+_preE(r.dni)+'</span>':'')+'</div>'+
+      '<div class="ep-r ep-sm"><span>Vendedor: '+_preE(r.ven||'—')+'</span><span>C. costo: '+_preE(r.cc1)+'</span><span>'+_preE(r.dis||'—')+'</span></div>'+
+    '</div>'+
+    '<div class="ep-b"><div class="ep-amt">'+(r.imp!=null?(r.g==='ANU'?'<span style="color:#9ca3af;">'+_embS(r.imp)+'</span>':_embM(r.imp)):'<span style="color:#cbd5e1;">sin importe</span>')+(r.cats&&r.cats.length?' <span class="ep-u">'+_preE(r.cats.join(' · '))+'</span>':'')+'</div><div class="ep-prod">'+prod+'</div></div>'+
+    '<div class="ep-c"><div class="ep-stages">'+st+'</div>'+obsB+'</div>'+
+    '<div class="ep-d"><span class="chip '+gc+'" title="Estatus según '+(r.src==='ESPE'?'el ESPE (SIG)':r.src==='TRANS'?'Tránsito (no está en el ESPE)':'Confirmaciones (referencial)')+'">'+_preE(r.lbl)+'</span></div>'+
+    ((al||cm.length)?'<div class="ep-x">'+al+(cm.length?'<details class="ep-cm"><summary>Otros drives y documentos ('+cm.length+')</summary><div class="ep-cmb">'+cm.join('')+'</div></details>':'')+'</div>':'')+'</div>';
 }
 function epRender(reset){
   if(!epVisible()) return; var tb=document.getElementById('ep-tb'); if(!tb) return;
-  if(reset) EP.lim=60;
+  if(reset) EP.lim=40;
   epEstadoSrc();
   var s=epSig(); if(s!==EP.sig||!EP.rows){ EP.rows=epBuild(); EP.sig=s; }
   var rows=EP.rows, ver=document.getElementById('ep-asof');
@@ -9610,7 +9616,7 @@ function epRender(reset){
   var nEsp=0,nTr=0,nCf=0; lst.forEach(function(r){ if(r.src==='ESPE')nEsp++; else if(r.src==='TRANS')nTr++; else if(r.src==='CONF')nCf++; });
   document.getElementById('ep-n').textContent=lst.length.toLocaleString('es-PE')+' pedido(s)'+(EP.g?' · filtro: '+(EP_CK.filter(function(c){return c[0]===EP.g;})[0]||['',''])[1]:'')+' · estatus del ESPE: '+nEsp.toLocaleString('es-PE')+(nTr?' · del Tránsito (no están en el ESPE): '+nTr.toLocaleString('es-PE'):'')+(nCf?' · de Confirmaciones (referencial): '+nCf.toLocaleString('es-PE'):'')+(lst.length>EP.lim?' · mostrando '+EP.lim:'');
   tb.innerHTML=lst.length?lst.slice(0,EP.lim).map(epCard).join(''):'<div style="color:#64748b;padding:14px;">Ningún pedido coincide con los filtros.</div>';
-  document.getElementById('ep-mas').innerHTML=lst.length>EP.lim?'<button class="btn btn-o" onclick="epMas()">Ver 60 más ('+(lst.length-EP.lim).toLocaleString('es-PE')+' restantes)</button>':'';
+  document.getElementById('ep-mas').innerHTML=lst.length>EP.lim?'<button class="btn btn-o" onclick="epMas()">Ver 40 más ('+(lst.length-EP.lim).toLocaleString('es-PE')+' restantes)</button>':'';
   // 4) resumen por canal de venta
   var CN={}; base.forEach(function(r){ var a=CN[r.canal]||(CN[r.canal]={k:r.canal,n:0,ENT:0,RUTA:0,PEND:0,OBS:0,REC:0,ANU:0,SIN:0,AL:0}); a.n++; a[r.g]++; if(r.alert) a.AL++; });
   var T={n:base.length,ENT:0,RUTA:0,PEND:0,OBS:0,REC:0,ANU:0,SIN:0,AL:0}; base.forEach(function(r){ T[r.g]++; if(r.alert) T.AL++; });
