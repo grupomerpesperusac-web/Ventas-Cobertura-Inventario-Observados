@@ -287,6 +287,28 @@ tr.pk-r-riesgo{background:#fffbeb;box-shadow:inset 4px 0 0 #d97706;}
 .btn-pub:hover{background:#1d4ed8;}
 .btn-pub:disabled{background:#94a3b8;cursor:not-allowed;}
 .pub-status{font-size:11px;color:var(--muted);margin-top:4px;text-align:center;}
+/* v45 — Estatus de pedidos: tarjetas con etapas */
+.ep-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.ep-chip{border:1.5px solid var(--line);background:var(--bg2);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit;}
+.ep-chip b{font-size:12px;color:var(--text);} .ep-chip small{font-size:9px;font-weight:500;color:#64748b;}
+.ep-chip:hover{border-color:#94a3b8;} .ep-chip.on{background:#1e3a8a;border-color:#1e3a8a;color:#fff;} .ep-chip.on b,.ep-chip.on small{color:#fff;}
+.ep-chip-al b{color:#b45309;} .ep-chip-ob b{color:#b91c1c;}
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin-bottom:8px;}
+.ep-card{background:var(--bg2);border:1.5px solid var(--line);border-left:4px solid #94a3b8;border-radius:10px;padding:10px 12px;font-size:11px;display:flex;flex-direction:column;gap:5px;}
+.ep-k-ENT{border-left-color:#16a34a;} .ep-k-RUTA{border-left-color:#2563eb;} .ep-k-PRG{border-left-color:#0ea5e9;} .ep-k-PROC{border-left-color:#f59e0b;} .ep-k-OBS{border-left-color:#dc2626;} .ep-k-REC{border-left-color:#7c3aed;} .ep-k-ANU{border-left-color:#cbd5e1;opacity:.8;}
+.ep-has-al{box-shadow:0 0 0 1.5px #fde68a;}
+.ep-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;} .ep-t{font-size:12px;color:var(--text);line-height:1.3;word-break:break-word;}
+.ep-m,.ep-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--text2);} .ep-sm{font-size:10px;color:#64748b;}
+.ep-amt{font-size:15px;font-weight:800;color:var(--text);} .ep-u{font-size:10px;font-weight:500;color:#94a3b8;}
+.ep-stages{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:3px 0;}
+.ep-st{display:flex;flex-direction:column;gap:2px;min-width:0;} .ep-st i{display:block;height:6px;border-radius:3px;background:#e2e8f0;}
+.ep-st span{font-size:8.5px;font-weight:700;color:#64748b;line-height:1.1;} .ep-st em{font-size:8px;font-style:normal;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ep-ok i{background:#22c55e;} .ep-cur i{background:#3b82f6;} .ep-err i{background:#ef4444;} .ep-err span{color:#b91c1c;} .ep-ok span{color:#15803d;}
+.ep-obs{font-size:10.5px;color:#7f1d1d;background:#fef2f2;border-radius:6px;padding:4px 7px;}
+.ep-prod{font-size:10.5px;color:var(--text2);border-top:1px dashed var(--line);padding-top:4px;}
+.ep-al{font-size:10.5px;border-radius:6px;padding:4px 7px;} .ep-al-r{background:#fee2e2;color:#991b1b;} .ep-al-a{background:#fef3c7;color:#92400e;}
+.ep-cm{font-size:10.5px;color:var(--text2);} .ep-cm summary{cursor:pointer;font-weight:700;color:#475569;font-size:10.5px;} .ep-cm div{margin-top:3px;}
+.ep-al-i{background:#f1f5f9;color:#64748b;}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </head>
@@ -1661,8 +1683,8 @@ tr.pk-r-riesgo{background:#fffbeb;box-shadow:inset 4px 0 0 #d97706;}
 
 <div class="pane" id="pane-emb">
 <div class="tip">
-  <b>📦 Embudo de despacho:</b> compara lo que se <b>carga</b> cada día (FNB, Mybees, Pay Joy, etc.) con lo que <b>realmente sale</b>. Cruza por <b>N° de pedido</b> la gestión de confirmaciones con el reporte de tránsito
-  (entregado / en ruta / rechazo / anulado). Lo que no tiene guía queda como <b>pendiente</b> y aquí le asignas el <b>motivo</b> (falta pago, observado por stock, gas, otro) para monitorearlo.
+  <b>📦 Embudo de despacho:</b> compara lo que se <b>carga</b> cada día (FNB, Mybees, Pay Joy, etc.) con lo que <b>realmente sale</b>. <b>Manda el reporte ESPE (SIG)</b>: de él salen el universo de pedidos, la fecha de venta y el estatus; si un pedido no tiene stock figura como <b>Observado</b> (con su tipo), aunque Confirmaciones no lo vea.
+  Confirmaciones, tránsito y Mybees son complementarios (se llenan a mano y pueden ir atrasados). Lo que no tiene guía queda como <b>pendiente</b> y aquí le asignas el <b>motivo</b> (falta pago, observado por stock, gas, otro) para monitorearlo.
   Pulsa <b>☁️ Actualizar desde Drive</b>: lee la carpeta compartida y toma el archivo más reciente de cada tipo.
   <span style="color:#64748b;">Los importes se conocen para lo que pasó por el Validador (vendido) o ya tiene guía (valor del reporte); donde no hay importe se muestra solo la cantidad.</span>
 </div>
@@ -1695,12 +1717,12 @@ tr.pk-r-riesgo{background:#fffbeb;box-shadow:inset 4px 0 0 #d97706;}
 <div class="krow" id="emb-kpis"></div>
 <div class="emb-grid">
 <div class="tbox emb-t"><div class="tbox-h"><h3>📅 Embudo por día de venta</h3><span class="pk-mini">Pedidos (y S/ cuando se conoce el importe) según dónde están hoy · "% con guía" = entregado + en ruta sobre lo cargado</span></div>
-  <div class="tw"><table class="dt" style="font-size:10px;width:100%;"><thead><tr><th>Día</th><th style="text-align:right">Cargados</th><th style="text-align:right">Entregado</th><th style="text-align:right">En ruta /<br>logística</th><th style="text-align:right">Programado<br>sin guía</th><th style="text-align:right">Confirmado<br>sin guía</th><th style="text-align:right">No<br>contactado</th><th style="text-align:right">Rechazo /<br>anulado</th><th style="text-align:right">% con guía</th></tr></thead>
+  <div class="tw"><table class="dt" style="font-size:10px;width:100%;"><thead><tr><th>Día</th><th style="text-align:right">Cargados</th><th style="text-align:right">Entregado</th><th style="text-align:right">En ruta /<br>logística</th><th style="text-align:right">Programado<br>sin guía</th><th style="text-align:right" title="Confirmado, aprobado, facturado o con stock en el ESPE, todavía sin guía">Confirmado / en<br>proceso sin guía</th><th style="text-align:right">No<br>contactado</th><th style="text-align:right" title="Pedidos observados en el ESPE o con algún SKU sin stock. Debajo: cuántos son por falta de stock (el detalle por tipo aparece al pasar el cursor)">Observado<br><span style="font-weight:400;">(sin stock)</span></th><th style="text-align:right">Rechazo /<br>anulado</th><th style="text-align:right">% con guía</th></tr></thead>
     <tbody id="emb-dia"></tbody></table></div></div>
 <div class="dv-box"><h4>📅 Cargado por día de venta — dónde está hoy (pedidos)</h4><div class="cw"><canvas id="ed-dia"></canvas></div></div>
 <div class="dv-box"><h4>🏷 % con guía por canal (entregado + en ruta sobre lo cargado)</h4><div class="cw"><canvas id="ed-can"></canvas></div></div>
 <div class="tbox emb-t"><div class="tbox-h"><h3>🏷 Por canal / fuerza de venta</h3></div>
-  <div class="tw"><table class="dt" style="font-size:10px;width:100%;"><thead><tr><th>Canal</th><th style="text-align:right">Cargados</th><th style="text-align:right">Entregado</th><th style="text-align:right">En ruta /<br>logística</th><th style="text-align:right">Programado<br>sin guía</th><th style="text-align:right">Confirmado<br>sin guía</th><th style="text-align:right">No<br>contactado</th><th style="text-align:right">Rechazo /<br>anulado</th><th style="text-align:right">% con guía</th></tr></thead>
+  <div class="tw"><table class="dt" style="font-size:10px;width:100%;"><thead><tr><th>Canal</th><th style="text-align:right">Cargados</th><th style="text-align:right">Entregado</th><th style="text-align:right">En ruta /<br>logística</th><th style="text-align:right">Programado<br>sin guía</th><th style="text-align:right" title="Confirmado, aprobado, facturado o con stock en el ESPE, todavía sin guía">Confirmado / en<br>proceso sin guía</th><th style="text-align:right">No<br>contactado</th><th style="text-align:right" title="Pedidos observados en el ESPE o con algún SKU sin stock. Debajo: cuántos son por falta de stock (el detalle por tipo aparece al pasar el cursor)">Observado<br><span style="font-weight:400;">(sin stock)</span></th><th style="text-align:right">Rechazo /<br>anulado</th><th style="text-align:right">% con guía</th></tr></thead>
     <tbody id="emb-can"></tbody></table></div></div>
 <div class="tbox emb-t"><div class="tbox-h"><h3>🚚 Despachado en el rango (por fecha de despacho)</h3><span class="pk-mini">Mismo formato del reporte de Miguel: entregado / rechazo / efectividad por fuerza de venta (valor según el reporte de tránsito)</span></div>
   <div class="tw"><table class="dt" style="font-size:10px;width:100%;"><thead><tr><th>Fuerza de venta</th><th style="text-align:right">Despachados</th><th style="text-align:right">Entregado</th><th style="text-align:right">En ruta / otros</th><th style="text-align:right">Rechazo</th><th style="text-align:right">Anulado</th><th style="text-align:right">Efectividad</th></tr></thead>
@@ -1715,11 +1737,11 @@ tr.pk-r-riesgo{background:#fffbeb;box-shadow:inset 4px 0 0 #d97706;}
 </div>
 <div class="tbox"><div class="tbox-h"><h3>⏳ Pedidos pendientes y su motivo</h3><span class="pk-mini" id="emb-pn"></span></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;padding:6px 10px;">
-    <select class="sel" id="emb-pf" onchange="embRender()"><option value="PEND">Sin guía (programado / confirmado / no contactado)</option><option value="NOENT">Todo lo no entregado (incluye en ruta y logística)</option></select>
+    <select class="sel" id="emb-pf" onchange="embRender()"><option value="PEND">Sin guía (programado / confirmado / no contactado / observado)</option><option value="NOENT">Todo lo no entregado (incluye en ruta y logística)</option></select>
     <select class="sel" id="emb-pm" onchange="embRender()"><option value="TODOS">Todos los motivos</option></select>
     <button class="btn btn-g" onclick="embExportar()">📊 Exportar Excel</button>
   </div>
-  <div class="tw" style="max-height:520px;overflow-y:auto;"><table class="dt" style="font-size:10px;width:100%;"><thead><tr><th>Venta</th><th>Canal</th><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Estado SIG</th><th style="text-align:right">Importe</th><th>Alertas</th><th>Motivo (automático o manual)</th><th>Nota</th><th>Actualizó</th></tr></thead>
+  <div class="tw" style="max-height:520px;overflow-y:auto;"><table class="dt" style="font-size:10px;width:100%;"><thead><tr><th>Venta</th><th>Canal</th><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Estado SIG</th><th>Tipo de observado</th><th style="text-align:right">Importe</th><th>Alertas</th><th>Motivo (automático o manual)</th><th>Nota</th><th>Actualizó</th></tr></thead>
     <tbody id="emb-pend"></tbody></table></div></div>
 
 
@@ -1727,35 +1749,41 @@ tr.pk-r-riesgo{background:#fffbeb;box-shadow:inset 4px 0 0 #d97706;}
 
 <div class="pane" id="pane-est">
 <div class="tip">
-  <b>🔎 Estatus de pedidos (Comercial y Compras):</b> consulta de <b>en qué estado está cada pedido</b>. El estatus que se muestra es siempre el del <b>reporte ESPE (SIG)</b>; si el pedido no figura en el ESPE, se usa el del <b>reporte de Tránsito</b> (Drive de logística).
-  Si tampoco está ahí, se muestra el de Gestión Confirmaciones solo como referencia. Busca por <b>N° de pedido, cliente, DNI/RUC, vendedor, distrito o producto/SKU</b>. Haz clic en un cuadro de color para filtrar por ese grupo de estatus.
+  <b>🔎 Estatus de pedidos (Comercial y Compras):</b> en qué etapa está cada pedido. <b>Manda el reporte ESPE (SIG)</b>: de él salen el estatus, la fecha y las etapas; si el pedido no figura en el ESPE se usa el de Tránsito y, como último recurso, el de Confirmaciones (referencial).
+  Los demás archivos (Confirmaciones, Tránsito, Mybees, Base diaria, RPTR, Docs relacionados) se muestran como <b>complemento</b>; cuando difieren del ESPE sale una <b>⚠ alerta</b>. Un pedido sin stock aparece como <b>Observado</b> con su tipo, aunque Confirmaciones no lo vea.
+  Busca por <b>SKU, N° de pedido, DNI o RUC</b> (o cliente, producto, vendedor…) y filtra por centro de costo, canal de venta, categoría o vendedor.
   <span style="color:#64748b;">Solo lee los archivos de Drive ya cargados (los mismos del Embudo); no cambia nada del SIG.</span>
 </div>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
   <button class="btn btn-p" id="ep-btn" onclick="embActualizar()">☁️ Actualizar desde Drive</button>
   <button class="btn btn-g" onclick="epExportar()">⬇ Excel (lo que ves)</button>
-  <span class="chip c-gris" id="ep-ver">Estatus v43</span>
+  <button class="btn btn-o" onclick="epLimpiar()">✖ Limpiar filtros</button>
+  <span class="chip c-gris" id="ep-ver">Estatus v45</span>
+  <span id="ep-asof" style="font-size:11px;color:#334155;"></span>
 </div>
 <div id="ep-msg" style="font-size:11px;font-weight:700;margin-bottom:6px;"></div>
 <div id="ep-src" style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;"></div>
 <div id="ep-cov" style="font-size:11px;color:#334155;margin-bottom:10px;"></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-  <input class="si" id="ep-q" placeholder="🔍 Pedido, cliente, DNI/RUC, vendedor, distrito, producto o SKU…" style="width:340px;" oninput="epBuscar()">
+<div class="ep-chips" id="ep-kpis"></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 10px;">
+  <input class="si" id="ep-q" placeholder="🔍 SKU, N° de pedido, DNI o RUC (también cliente, producto…)" style="width:360px;" oninput="epBuscar()">
   <label style="font-size:11px;font-weight:700;color:var(--text2);">Fecha de venta:</label>
   <input type="date" class="si" id="ep-d1" onchange="epRender(true)"> <span>→</span> <input type="date" class="si" id="ep-d2" onchange="epRender(true)">
   <button class="btn btn-o" onclick="epRango(1)">Hoy</button><button class="btn btn-o" onclick="epRango(7)">7 días</button><button class="btn btn-o" onclick="epRango(15)">15 días</button><button class="btn btn-o" onclick="epRango(30)">30 días</button><button class="btn btn-o" onclick="epRango(0)">Todo</button>
-  <select class="sel" id="ep-canal" onchange="epRender(true)"><option value="">Todos los canales</option></select>
-  <select class="sel" id="ep-est" onchange="epRender(true)"><option value="">Todos los estatus</option></select>
-  <label style="font-size:11px;"><input type="checkbox" id="ep-dif" onchange="epRender(true)"> Solo donde Tránsito discrepa del ESPE</label>
 </div>
-<div class="krow" id="ep-kpis"></div>
-<div class="tbox"><div class="tbox-h"><h3>📋 Pedidos</h3><span class="pk-mini" id="ep-n"></span></div>
-  <div class="tw" style="max-height:620px;overflow:auto;"><table class="dt" style="font-size:10.5px;width:100%;"><thead><tr>
-    <th>F. venta</th><th>Canal</th><th>N° pedido</th><th>Cliente</th><th>Vendedor</th><th>Distrito</th><th>Estatus</th><th>Detalle del estatus</th><th style="text-align:right">Importe</th><th>Producto / SKU</th><th>Tránsito / guía</th><th>Confirmación</th>
-  </tr></thead><tbody id="ep-tb"></tbody></table></div>
-  <div id="ep-mas" style="padding:8px 12px;"></div></div>
-<div class="tbox"><div class="tbox-h"><h3>📊 Resumen por canal</h3><span class="pk-mini">Pedidos por grupo de estatus (con los filtros de arriba, sin el filtro de grupo)</span></div>
-  <div class="tw"><table class="dt" style="font-size:10.5px;width:100%;"><thead><tr><th>Canal</th><th style="text-align:right">Pedidos</th><th style="text-align:right">Entregado</th><th style="text-align:right">En tránsito /<br>programado</th><th style="text-align:right">En proceso</th><th style="text-align:right">Observado</th><th style="text-align:right">Rechazo</th><th style="text-align:right">Anulado</th></tr></thead><tbody id="ep-can"></tbody></table></div></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+  <select class="sel" id="ep-cc" onchange="epRender(true)"><option value="">Todos los centros de costo</option></select>
+  <select class="sel" id="ep-canal" onchange="epRender(true)"><option value="">Todos los canales de venta</option></select>
+  <select class="sel" id="ep-cat" onchange="epRender(true)"><option value="">Todas las categorías</option></select>
+  <select class="sel" id="ep-ven" onchange="epRender(true)" style="max-width:260px;"><option value="">Todos los vendedores</option></select>
+  <select class="sel" id="ep-est" onchange="epRender(true)"><option value="">Todos los estatus</option></select>
+  <span class="pk-mini" id="ep-n"></span>
+</div>
+<div class="ep-grid" id="ep-tb"></div>
+<div id="ep-mas" style="padding:10px 0;"></div>
+<div class="tbox"><div class="tbox-h"><h3>📊 Resumen por canal de venta</h3><span class="pk-mini">Pedidos por estatus del ESPE (con los filtros de arriba, sin el chip de vista)</span></div>
+  <div class="tw"><table class="dt" style="font-size:10.5px;width:100%;"><thead><tr><th>Canal de venta</th><th style="text-align:right">Pedidos</th><th style="text-align:right">Entregado</th><th style="text-align:right">En tránsito /<br>programado</th><th style="text-align:right">En proceso</th><th style="text-align:right">Observado</th><th style="text-align:right">Rechazo</th><th style="text-align:right">Anulado</th><th style="text-align:right">⚠ Con alerta</th></tr></thead>
+    <tbody id="ep-can"></tbody></table></div></div>
 </div>
 
 <div class="pane" id="pane-ahp">
@@ -8882,7 +8910,7 @@ var EMB={LS:'merpes_emb_v1',FILE:'emb_estado.json',sha:null,busy:false,dirty:fal
   cfg:{key:'',folder:'1vrOpZzNsf57XOrzp6xllIufpW4SsGDm8',ts:'',shared:false},
   est:{},vend:{},parsed:{},src:{},conf:null,log:null,loadedAt:null,busyDrive:false,vista:[],RET_VEND:60,RET_EST:120};
 var EMB_MOT={'':'— sin motivo —',PAGO:'Falta pago / financiamiento',STOCK:'Observado por falta de stock',GAS:'Habilitar servicio de gas',DIR:'Dirección / cliente no ubicado',OTRO:'Otro (ver nota)'};
-var EMB_B={ENT:'Entregado',RUTA:'En ruta (con guía)',OTL:'En gestión logística',CPG:'Programado, sin guía',CCF:'Confirmado, sin guía',CNC:'No contactado',CRE:'Rechazo en confirmación',REC:'Rechazo en entrega',ANU:'Anulado'};
+var EMB_B={ENT:'Entregado',RUTA:'En ruta (con guía)',OTL:'En gestión logística',CPG:'Programado, sin guía',CCF:'Confirmado / en proceso, sin guía',CNC:'No contactado',OBS:'Observado (sin stock u otro)',CRE:'Rechazo en confirmación',REC:'Rechazo en entrega',ANU:'Anulado'};
 // v38 — motivos AUTOMÁTICOS (todo pedido tiene motivo): manual > Observados/ESPE > Confirmaciones
 var EMB_MA={A_STOCK:'Sin stock (observado)',A_OBS:'Observado en SIG',A_SERV:'Servicio pendiente (SIG)',A_APR:'Aprobado en SIG, falta facturar',A_FAC:'Facturado, falta despachar',
   A_TRA:'Ya en tránsito en SIG',A_ENT:'Ya entregado en SIG',A_PRG:'Programado (fecha futura)',A_REP:'Programado — fecha vencida',A_CONF:'Confirmado, esperando guía',
@@ -8966,7 +8994,7 @@ function embParseEspe(rows){
   for(i=0;i<Math.min(rows.length,25);i++){ u=(rows[i]||[]).map(_embN); if(u.indexOf('NUMERO')>=0&&u.indexOf('MONTO')>=0&&u.indexOf('ESTADO')>=0){ h=i; break; } }
   if(h<0) return null;
   u=rows[h].map(_embN);
-  c={n:_embCol(u,/^NUMERO$/),m:_embCol(u,/^MONTO$/),e:_embCol(u,/^ESTADO$/),o:_embCol(u,/^OBSERVACION$/),s:_embCol(u,/^SUB ESTADO$/),fd:_embCol(u,/^F\.DOCUM$/),fe:_embCol(u,/^F\.ESTADO$/),en:_embCol(u,/^ENTIDAD$/),ru:_embCol(u,/^RUC$/),rs:_embCol(u,/^RAZON SOCIAL$/),ve:_embCol(u,/^VENDEDOR$/),di:_embCol(u,/^DISTRITO$/),cc:_embCol(u,/^DSC\. ?COS2$/),fv:_embCol(u,/^F\.VENTA$/)};   // v43: + datos para la pestaña Estatus de Pedidos
+  c={n:_embCol(u,/^NUMERO$/),m:_embCol(u,/^MONTO$/),e:_embCol(u,/^ESTADO$/),o:_embCol(u,/^OBSERVACION$/),s:_embCol(u,/^SUB ESTADO$/),fd:_embCol(u,/^F\.DOCUM$/),fe:_embCol(u,/^F\.ESTADO$/),en:_embCol(u,/^ENTIDAD$/),ru:_embCol(u,/^RUC$/),rs:_embCol(u,/^RAZON SOCIAL$/),ve:_embCol(u,/^VENDEDOR$/),di:_embCol(u,/^DISTRITO$/),cc:_embCol(u,/^DSC\. ?COS2$/),fv:_embCol(u,/^F\.VENTA$/),pr:_embCol(u,/^PROPIEDAD$/),c1:_embCol(u,/^DSC\. ?COS1$/),fh:_embCol(u,/^FEC\.ESTADO$/),fp:_embCol(u,/^F\.PROG\.?$/),nm:_embCol(u,/^NUMERO$/)};   // v43: + datos para la pestaña Estatus de Pedidos · v45: + Propiedad, Centro de costo 1, Fec.Estado, F.Prog.
   if(c.n<0||c.m<0||c.e<0) return null;
   var acc={}, mx='', r, row, p, d, st, ob, imp, fe, fd, a;
   for(r=h+1;r<rows.length;r++){
@@ -8976,14 +9004,15 @@ function embParseEspe(rows){
     fe=c.fe>=0?_embF(row[c.fe]):''; fd=c.fd>=0?_embF(row[c.fd]):''; if(fd&&fd>mx) mx=fd;
     d={st:st,ob:ob,i:imp,k:(fe||fd||''),sb:c.s>=0?String(row[c.s]==null?'':row[c.s]).trim():'',en:c.en>=0?String(row[c.en]==null?'':row[c.en]).trim():'',
     fe:fe,fd:fd,ru:c.ru>=0?String(row[c.ru]==null?'':row[c.ru]).trim():'',cli:c.rs>=0?String(row[c.rs]==null?'':row[c.rs]).trim():'',ve:c.ve>=0?String(row[c.ve]==null?'':row[c.ve]).trim():'',
-    di:c.di>=0?String(row[c.di]==null?'':row[c.di]).trim():'',cc:c.cc>=0?String(row[c.cc]==null?'':row[c.cc]).trim():'',fv:c.fv>=0?String(row[c.fv]==null?'':row[c.fv]).trim():''};
+    di:c.di>=0?String(row[c.di]==null?'':row[c.di]).trim():'',cc:c.cc>=0?String(row[c.cc]==null?'':row[c.cc]).trim():'',fv:c.fv>=0?String(row[c.fv]==null?'':row[c.fv]).trim():'',
+    pr:c.pr>=0?String(row[c.pr]==null?'':row[c.pr]).trim():'',c1:c.c1>=0?String(row[c.c1]==null?'':row[c.c1]).trim():'',fh:c.fh>=0?String(row[c.fh]==null?'':row[c.fh]).trim():'',fp:c.fp>=0?_embF(row[c.fp]):''};
     (acc[p]||(acc[p]=[])).push(d);
   }
   var out={}, n=0;
   Object.keys(acc).forEach(function(p){
     var L=acc[p], vivos=L.filter(function(x){return x.st!=='ANULADO';}), U=vivos.length?vivos:L, best=U[0], i2, tot=0;
     for(i2=0;i2<U.length;i2++){ tot+=U[i2].i; if(U[i2].k>=best.k) best=U[i2]; }
-    out[p]={p:p,i:Math.round(tot*100)/100,st:best.st,ob:best.ob,sb:best.sb,en:best.en,nd:L.length,fe:best.fe,fd:best.fd,ru:best.ru,cli:best.cli,ve:best.ve,di:best.di,cc:best.cc,fv:best.fv}; n++;
+    out[p]={p:p,i:Math.round(tot*100)/100,st:best.st,ob:best.ob,sb:best.sb,en:best.en,nd:L.length,fe:best.fe,fd:best.fd,ru:best.ru,cli:best.cli,ve:best.ve,di:best.di,cc:best.cc,fv:best.fv,pr:best.pr,c1:best.c1,fh:best.fh,fp:best.fp}; n++;
   });
   if(!n) return null;
   out.__max=mx; return out;
@@ -8996,16 +9025,31 @@ function embParseRptr(rows){
   var out={}, r, row, p, o, cod, n=0, g;
   for(r=h+1;r<rows.length;r++){
     row=rows[r]; if(!row) continue; p=_embPed(row[c.n]).replace(/^0+/,''); if(!p) continue;
-    o=out[p]||(out[p]={p:p,lines:[],guia:'',fg:'',placa:'',chofer:''}); if(!o.lines.length) n++;
+    o=out[p]||(out[p]={p:p,lines:[],guia:'',fg:'',fac:'',ff:'',placa:'',chofer:''}); if(!o.lines.length) n++;
     cod=String(row[c.c]==null?'':row[c.c]).trim(); if(cod&&o.lines.length<12) o.lines.push({c:cod,d:c.d>=0?String(row[c.d]==null?'':row[c.d]).trim():'',u:c.u>=0?(parseFloat(row[c.u])||0):0});
-    g=(c.sg>=0&&row[c.sg]!=null&&row[c.ng]!=null)?(String(row[c.sg]).trim()+'-'+_embPed(row[c.ng])):''; if(g&&g!=='-') o.guia=g;
-    var fg=c.fg>=0?_embF(row[c.fg]):''; if(fg&&fg>o.fg) o.fg=fg;
+    g=(c.sg>=0&&row[c.sg]!=null&&row[c.ng]!=null)?(String(row[c.sg]).trim()+'-'+_embPed(row[c.ng])):''; var fg=c.fg>=0?_embF(row[c.fg]):'';
+    if(g&&g!=='-'){ if(/^09-/.test(g)){ o.guia=g; if(fg&&fg>o.fg) o.fg=fg; } else if(/^(01|03)-/.test(g)){ o.fac=g; o.ff=fg; } }   // v45: 09-xxxx = guía de remisión; 01-/03- = factura/boleta (no es guía)
     if(c.pl>=0&&row[c.pl]) o.placa=String(row[c.pl]).trim(); if(c.ch>=0&&row[c.ch]) o.chofer=String(row[c.ch]).trim();
+  }
+  return n?out:null;
+}
+// v45 — REPORTE DOCS RELACIONADOS (SIG): por pedido, los documentos que se generaron a partir de él (guía de remisión, factura/boleta…)
+function embParseDocs(rows){
+  var h=_embHdr(rows,['NUMERO','CODIGO','RELACION']); if(h<0) return null;
+  var u=rows[h].map(_embN), c={n:_embCol(u,/^NUMERO$/)}, i, out={}, n=0, r, row, p, o, g, k, cm, fc, pe, nu;
+  var cm0=[], j; for(j=0;j<u.length;j++) if(u[j]==='CM' && j>c.n) cm0.push(j); // grupos Cm / F. Contab. / P.Emis / Numero de los documentos relacionados
+  if(c.n<0||!cm0.length) return null;
+  for(r=h+1;r<rows.length;r++){
+    row=rows[r]; if(!row) continue; p=_embPed(row[c.n]).replace(/^0+/,''); if(!p) continue;
+    o=out[p]; if(!o){ o=out[p]={p:p,docs:[]}; n++; }
+    for(g=0;g<cm0.length;g++){ k=cm0[g]; cm=row[k]; if(cm==null||cm==='') continue; pe=String(row[k+2]==null?'':row[k+2]).trim(); nu=String(row[k+3]==null?'':row[k+3]).trim().replace(/^0+/,''); if(!pe&&!nu) continue;
+      fc=_embF(row[k+1]); var key=String(cm)+'|'+pe+'|'+nu; if(!o.docs.some(function(d){return d.k===key;})&&o.docs.length<8) o.docs.push({k:key,cm:String(cm).trim(),pe:pe,n:nu,f:fc}); }
   }
   return n?out:null;
 }
 function _embKind(name){
   var t=_embN(name);
+  if(/DOCS? ?RELACIONADOS?/.test(t)) return 'docs';   // v45
   if(/CONFIRMACION/.test(t)) return 'conf';
   if(/TRANSITO/.test(t)) return 'trans';
   if(/MY ?BEES|MIGUEL/.test(t)) return 'data';
@@ -9014,20 +9058,20 @@ function _embKind(name){
   if(/(^|[^A-Z])RPTR([^A-Z]|$)/.test(t)) return 'rptr';   // v43
   return '';
 }
-var _EMB_SHEET={conf:'BASE DIARIA',trans:'TRANSITO',data:'DATA',base:'BASE DIARIA',espe:'Reporte',rptr:'Reporte'};
-var _EMB_LBL={conf:'Gestión Confirmaciones',trans:'Reporte Tránsito',data:'Excel Miguel (Mybees)',base:'Base diaria logística',espe:'Reporte ESPE (SIG)',rptr:'Reporte RPTR (SIG)'};
+var _EMB_SHEET={conf:'BASE DIARIA',trans:'TRANSITO',data:'DATA',base:'BASE DIARIA',espe:'Reporte',rptr:'Reporte',docs:'Reporte'};
+var _EMB_LBL={conf:'Gestión Confirmaciones',trans:'Reporte Tránsito',data:'Excel Miguel (Mybees)',base:'Base diaria logística',espe:'Reporte ESPE (SIG)',rptr:'Reporte RPTR (SIG)',docs:'Docs relacionados (SIG)'};
 function embIngesta(kind,buf,meta){
   var sh=_EMB_SHEET[kind];
-  var _f1=(kind==='espe'||kind==='rptr'); var wb=XLSX.read(new Uint8Array(buf),{type:'array',cellDates:false,sheets:(_f1?0:[sh])}); var ws=_f1?wb.Sheets[wb.SheetNames[0]]:wb.Sheets[sh];
+  var _f1=(kind==='espe'||kind==='rptr'||kind==='docs'); var wb=XLSX.read(new Uint8Array(buf),{type:'array',cellDates:false,sheets:(_f1?0:[sh])}); var ws=_f1?wb.Sheets[wb.SheetNames[0]]:wb.Sheets[sh];
   if(!ws) throw new Error('No encontré la hoja "'+sh+'" en '+meta.name);
   if(_f1&&ws['!ref']){ var rg=XLSX.utils.decode_range(ws['!ref']); if(rg.e.c>40){ rg.e.c=40; ws['!ref']=XLSX.utils.encode_range(rg); } }   // el ESPE trae 230 columnas casi vacías: leemos solo las primeras
   var rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
-  var p=(kind==='conf')?embParseConf(rows):(kind==='espe')?embParseEspe(rows):(kind==='rptr')?embParseRptr(rows):embParseLog(rows,kind);
+  var p=(kind==='conf')?embParseConf(rows):(kind==='espe')?embParseEspe(rows):(kind==='rptr')?embParseRptr(rows):(kind==='docs')?embParseDocs(rows):embParseLog(rows,kind);
   if(!p) throw new Error('No reconocí las columnas de la hoja "'+sh+'" en '+meta.name);
   EMB.parsed[kind]=p; EMB.src[kind]={id:meta.id,name:meta.name,mod:meta.modifiedTime,n:Object.keys(p).filter(function(x){return x!=='__max';}).length,ts:new Date().toISOString()};
 }
 function embMerge(){
-  EMB.conf=EMB.parsed.conf||null; EMB.espe=EMB.parsed.espe||null; EMB.rptr=EMB.parsed.rptr||null; EMB.espeMax=(EMB.espe&&EMB.espe.__max)||''; var L={}, k, kinds=['base','data','trans'];   // el último pisa: Tránsito > Excel Miguel > Base diaria
+  EMB.conf=EMB.parsed.conf||null; EMB.espe=EMB.parsed.espe||null; EMB.rptr=EMB.parsed.rptr||null; EMB.docs=EMB.parsed.docs||null; EMB._ix=null; EMB.espeMax=(EMB.espe&&EMB.espe.__max)||''; var L={}, k, kinds=['base','data','trans'];   // el último pisa: Tránsito > Excel Miguel > Base diaria
   kinds.forEach(function(kd){ var p=EMB.parsed[kd]; if(!p) return; for(k in p) L[k]=Object.assign({src:kd},p[k]); });
   EMB.log=L;
 }
@@ -9061,7 +9105,7 @@ async function embActualizar(){
   EMB.busyDrive=true; _embBtn(true);
   try{
     _embMsg('⏳ Consultando la carpeta de Drive…','#92400e'); var lst=await embDriveLista(), pick=_embElegir(lst), nuevos=0, igual=0, faltan=[];
-    var orden=['conf','trans','data','base','espe','rptr'];
+    var orden=['conf','trans','data','base','espe','rptr','docs'];
     for(var i=0;i<orden.length;i++){ var kd=orden[i], f=pick[kd];
       if(!f){ faltan.push(_EMB_LBL[kd]); continue; }
       var prev=EMB.src[kd]; if(prev&&prev.id===f.id&&prev.mod===f.modifiedTime&&EMB.parsed[kd]){ igual++; continue; }
@@ -9166,7 +9210,7 @@ function embCfgGuardar(){
 // ---------- análisis ----------
 function embPedFalta(){
   var s={}; try{ if(typeof PRE==='undefined'||!PRE.cortes||!PRE.cortes.some(function(c){return !c.del;})||!pkHayStock()) return s;
-    preAnalisis().sku.forEach(function(x){ if(x.falta>0) x.lines.forEach(function(l){ if(l.falta>0) s[String(l.ped)]=1; }); }); }catch(e){} return s;
+    preAnalisis().sku.forEach(function(x){ if(x.falta>0) x.lines.forEach(function(l){ if(l.falta>0){ s[String(l.ped)]=1; s[String(l.ped).replace(/^0+/,'')]=1; } }); }); }catch(e){} return s;
 }
 function _embFalta(){ var t=Date.now(); if(EMB._fs&&t-EMB._fs.t<4000) return EMB._fs.v; var v=embPedFalta(); EMB._fs={t:t,v:v}; return v; }
 // v38: motivo AUTOMÁTICO. Orden: (1) Observados: estado OBSERVADO del SIG o SKU sin stock en Pre-Observados, (2) estado del SIG (ESPE), (3) estado de Gestión Confirmaciones.
@@ -9191,16 +9235,58 @@ function embMotAuto(r,fs){
   if(e==='CONFIRMADO') return mk('A_CONF','Confirmaciones',/^\d{4}-/.test(o.d)?'':o.d);
   return mk('A_SIN','—');
 }
+// ---------- v45: el ESPE (SIG) manda en universo, fecha y estatus ----------
+// Universo = todo pedido del ESPE ∪ pedidos de Confirmaciones que aún no están en el ESPE. Fecha = F.Venta del ESPE (si falta: F.Docum, luego la de Confirmaciones).
+// Estatus = el del ESPE. Confirmaciones / Tránsito / Mybees / Base diaria son complementarios (manuales, pueden ir atrasados).
+function _embIdx(){
+  var sig=(EMB.loadedAt?EMB.loadedAt.getTime():0)+'|'+Object.keys(EMB.conf||{}).length+'|'+Object.keys(EMB.log||{}).length+'|'+(EMB.espe?1:0);
+  if(EMB._ix&&EMB._ix.sig===sig) return EMB._ix;
+  var cI={}, lI={}, cS={}, lS={}, conf=EMB.conf||{}, L=EMB.log||{}, mn='';
+  Object.keys(conf).forEach(function(k){ var p=conf[k].ped, q=p.replace(/^0+/,''); if(p.length>=8) cI[q]=k; else { cS[q+'|'+_embN(conf[k].canal)]=k; cS[q+'#'+_embN(conf[k].cli).slice(0,12)]=k; } });   // números cortos (PayJoy, etc.) se cruzan por número + canal
+  Object.keys(L).forEach(function(k){ var p=L[k].ped, q=p.replace(/^0+/,''); if(p.length>=8) lI[q]=k; else lS[q+'|'+_embN(L[k].canal)]=k; });
+  if(EMB.espe){ Object.keys(EMB.espe).forEach(function(p){ if(p==='__max') return; var s=EMB.espe[p], f=s.fd||_embFv(s.fv); if(f&&(!mn||f<mn)) mn=f; }); }
+  return EMB._ix={sig:sig,cI:cI,lI:lI,cS:cS,lS:lS,mn:mn};
+}
+function _embPorEspe(ix,mc,mp,p,sg){ if(mp[p]) return mp[p]; if(p.length>=8) return null; var cand=[sg.cc,sg.en,sg.c1], i, k; for(i=0;i<cand.length;i++){ if(!cand[i]) continue; k=mc[p+'|'+_embN(cand[i])]; if(k) return k; } return (sg.cli&&mc[p+'#'+_embN(sg.cli).slice(0,12)])||null; }
+function _embFv(v){ v=String(v==null?'':v).trim(); if(/^\d{5}$/.test(v)) return _embF(+v); return (typeof _epD==='function')?_epD(v):''; }
+function _embBEspe(sg,hasGuia){
+  var s=String(sg.st||'').replace(/[ _\-]/g,'');
+  if(s==='ENTREGADO') return 'ENT'; if(s==='ENTRANSITO') return 'RUTA'; if(s==='ANULADO') return 'ANU';
+  if(s==='RECHAZOTEL') return 'CRE'; if(s==='RECHAZADO') return 'REC';
+  if(s==='OBSERVADO'||s==='REGULARIZACION') return 'OBS';
+  if(s==='NOCONTACTADO') return 'CNC';
+  if(s==='PROGRAMADO') return hasGuia?'RUTA':'CPG';
+  return 'CCF';   // CONFIRMADO, CON STOCK, APROBADO, FACTURADO, SERV-PEND…: en proceso, aún sin guía
+}
+// Tipo de OBSERVADO (el ESPE lo trae en Observación / Sub Estado / Propiedad). ss=1 → es de los que no tienen stock.
+function _embObsTipo(sg){
+  var s=String(sg.st||'').replace(/[ _\-]/g,''), ob=_embN(sg.ob), pr=_embN(sg.pr), sb=String(sg.sb||'').trim();
+  if(s==='REGULARIZACION') return {t:'En regularización',ss:0};
+  if(/STOCK/.test(ob)) return {t:'Sin stock (stock no disponible)',ss:1};
+  if(sb==='03'||/COMPRAR/.test(pr)) return {t:'Sin stock (por comprar)',ss:1};
+  if(sb==='01'||/CAMBIAR/.test(pr)) return {t:'Por cambiar producto',ss:0};
+  return {t:'Observado (otro)',ss:0};
+}
 function embAnalisis(d1,d2,canal){
-  var hoy=_preHoy(), conf=EMB.conf||{}, L=EMB.log||{}, E=EMB.espe||null, fs=_embFalta(), filas=[], k, o, l, b, vd, imp, src, sg, r, es;
+  var hoy=_preHoy(), conf=EMB.conf||{}, L=EMB.log||{}, E=EMB.espe||null, fs=_embFalta(), filas=[], ix=_embIdx(), used={}, k, o, l, b, vd, imp, src, sg, r, es, p, f, cn, o0, ck, lk, rp, ob;
   var mapB={'CONFIRMADO':'CCF','PROGRAMADO':'CPG','NO CONTACTADO':'CNC','RECHAZO':'CRE'};
-  for(k in conf){ o=conf[k]; if(o.f<d1||o.f>d2) continue; if(canal&&o.canal!==canal) continue;
-    l=L[k]; b=l?l.b:(mapB[o.e]||'CCF'); vd=EMB.vend[o.ped];
-    sg=(E&&o.ped.length>=8)?(E[String(o.ped).replace(/^0+/,'')]||null):null;
-    if(sg&&sg.i>0){ imp=sg.i; src='Reporte ESPE (SIG)'; } else if(vd){ imp=vd.i; src='Ventas validadas (Validador IA)'; } else if(l&&l.costo>0){ imp=l.costo; src='Reporte de tránsito / Excel Miguel'; } else { imp=null; src=''; }
-    r={k:k,o:o,l:l,b:b,imp:imp,impSrc:src,sg:sg,age:_preDifDias(hoy,o.f)}; r.auto=embMotAuto(r,fs);
-    es=EMB.est[k]; r.mot=(es&&es.m)?{c:es.m,t:EMB_MOT[es.m],src:'Manual',d:'',m:true}:r.auto;
-    filas.push(r); }
+  function fin(r){ r.auto=embMotAuto(r,fs); var e2=EMB.est[r.k]; r.mot=(e2&&e2.m)?{c:e2.m,t:EMB_MOT[e2.m],src:'Manual',d:'',m:true}:r.auto; filas.push(r); }
+  function importe(p,sg,l){ var v=EMB.vend[p]; if(sg&&sg.i>0) return [sg.i,'Reporte ESPE (SIG)']; if(v) return [v.i,'Ventas validadas (Validador IA)']; if(l&&l.costo>0) return [l.costo,'Reporte de tránsito / Excel Miguel']; return [null,'']; }
+  if(E){ for(p in E){ if(p==='__max') continue; sg=E[p]; if(!sg.st) continue;
+      ck=_embPorEspe(ix,ix.cS,ix.cI,p,sg); if(ck) used[ck]=1; o0=ck?conf[ck]:null; lk=(ck&&L[ck])?ck:_embPorEspe(ix,ix.lS,ix.lI,p,sg); l=lk?L[lk]:null;
+      f=_embFv(sg.fv)||sg.fd||(o0&&o0.f)||''; if(!f||f<d1||f>d2) continue;
+      cn=_embN(sg.cc||sg.en||(o0&&o0.canal)||'')||'(SIN CANAL)'; if(canal&&cn!==canal) continue;
+      o=o0?Object.assign({},o0,{f:f,canal:cn}):{k:'E|'+p,ped:p,f:f,canal:cn,cli:sg.cli||'',e:'',d:'',m:'',dis:sg.di||'',pr:'',resp:'',n:0,espeOnly:true};
+      rp=EMB.rptr&&EMB.rptr[p]; b=_embBEspe(sg,!!(rp&&rp.guia)); ob=null;
+      if(b==='OBS') ob=_embObsTipo(sg);
+      else if((b==='CPG'||b==='CCF'||b==='CNC')&&(fs[p]||fs[o.ped])) { b='OBS'; ob={t:'Sin stock (Pre-Observados)',ss:1}; }
+      imp=importe(p,sg,l); r={k:o.k,o:o,l:l,b:b,imp:imp[0],impSrc:imp[1],sg:sg,age:_preDifDias(hoy,f),obsT:ob?ob.t:'',obsSS:ob?ob.ss:0,viaEspe:true};
+      fin(r); } }
+  for(k in conf){ if(used[k]) continue; o=conf[k]; if(o.f<d1||o.f>d2) continue; if(canal&&o.canal!==canal) continue;
+    l=L[k]; b=l?l.b:(mapB[o.e]||'CCF'); vd=EMB.vend[o.ped]; sg=null;
+    imp=importe(o.ped,null,l); r={k:k,o:o,l:l,b:b,imp:imp[0],impSrc:imp[1],sg:null,age:_preDifDias(hoy,o.f),obsT:'',obsSS:0,viaEspe:false};
+    if((b==='CPG'||b==='CCF'||b==='CNC')&&fs[o.ped]){ r.b='OBS'; r.obsT='Sin stock (Pre-Observados)'; r.obsSS=1; }
+    fin(r); }
   return filas;
 }
 // v38: cobertura de importes y vigencia del ESPE
@@ -9209,23 +9295,27 @@ function embCobertura(filas,d1,d2){
   var n=filas.length, ci=0, nes=0, mx=EMB.espeMax||'';
   filas.forEach(function(r){ if(r.imp!=null) ci++; if(r.sg) nes++; });
   if(!EMB.espe){ e.innerHTML='<span style="color:#b45309;">⚠ Falta el <b>Reporte ESPE (SIG)</b> en la carpeta de Drive: sin él solo hay importe en pedidos validados o con costo en tránsito ('+ci+' de '+n+' pedidos).</span>'; return; }
-  var post=filas.filter(function(r){return !r.sg&&mx&&r.o.f>mx;}).length, corto=filas.filter(function(r){return !r.sg&&r.o.ped.length<8;}).length;
-  e.innerHTML='💰 Importe conocido en <b>'+ci.toLocaleString('es-PE')+'</b> de <b>'+n.toLocaleString('es-PE')+'</b> pedidos ('+(n?Math.round(ci/n*100):0)+'%) · el ESPE cruza <b>'+nes.toLocaleString('es-PE')+'</b> · corte del ESPE: <b>'+_embDM(mx)+'</b>'+
-    (post?' · <span style="color:#b45309;">'+post+' pedido(s) son posteriores al corte → baja un ESPE más reciente</span>':'')+(corto?' · '+corto+' con número corto (p. ej. PayJoy) que no se pueden cruzar':'');
+  var ix0=_embIdx(), post=filas.filter(function(r){return !r.sg&&mx&&r.o.f>mx;}).length, sinSig=filas.filter(function(r){return !r.sg&&r.o.e&&mx&&ix0.mn&&r.o.f>=ix0.mn&&r.o.f<=mx&&r.o.ped.length>=8;}).length, corto=filas.filter(function(r){return !r.sg&&r.o.ped.length<8;}).length;
+  e.innerHTML='🧭 <b>Universo, fecha y estatus: ESPE (SIG)</b>. Importe conocido en <b>'+ci.toLocaleString('es-PE')+'</b> de <b>'+n.toLocaleString('es-PE')+'</b> pedidos ('+(n?Math.round(ci/n*100):0)+'%) · el ESPE cruza <b>'+nes.toLocaleString('es-PE')+'</b> · corte del ESPE: <b>'+_embDM(mx)+'</b>'+
+    (post?' · <span style="color:#b45309;">'+post+' pedido(s) son posteriores al corte → baja un ESPE más reciente</span>':'')+(sinSig?' · <span style="color:#b45309;" title="Están en Gestión Confirmaciones pero no figuran en el ESPE dentro de su período: aún no se cargan al SIG">'+sinSig+' de Confirmaciones sin carga en el ESPE</span>':'')+(corto?' · '+corto+' con número corto (p. ej. PayJoy) que no se pueden cruzar':'');
 }
 function _embAgg(filas,keyFn){
-  var m={}; filas.forEach(function(r){ var kk=keyFn(r); var a=m[kk]||(m[kk]={k:kk,n:0,imp:0,nImp:0,b:{},bi:{}});
+  var m={}; filas.forEach(function(r){ var kk=keyFn(r); var a=m[kk]||(m[kk]={k:kk,n:0,imp:0,nImp:0,b:{},bi:{},ot:{},os:0});
+    if(r.b==='OBS'){ var tt=r.obsT||'Observado'; a.ot[tt]=(a.ot[tt]||0)+1; if(r.obsSS) a.os++; }
     a.n++; if(r.imp!=null){a.imp+=r.imp;a.nImp++;} a.b[r.b]=(a.b[r.b]||0)+1; a.bi[r.b]=(a.bi[r.b]||0)+(r.imp||0); });
   return Object.keys(m).map(function(x){return m[x];});
 }
 function _embCel(a,bs){ var n=0,i=0; bs.forEach(function(x){n+=(a.b[x]||0);i+=(a.bi[x]||0);}); if(!n) return '<td style="text-align:right;color:#cbd5e1;">·</td>';
   return '<td style="text-align:right;"><b>'+n+'</b>'+(i>0?'<br>'+_embM(i):'')+'</td>'; }
+function _embCelObs(a){ var n=a.b.OBS||0, i=a.bi.OBS||0; if(!n) return '<td style="text-align:right;color:#cbd5e1;">·</td>';
+  var tt=Object.keys(a.ot||{}).map(function(x){return x+': '+a.ot[x];}).join('\n');
+  return '<td style="text-align:right;" title="'+_preE(tt)+'"><b style="color:#b91c1c;">'+n+'</b>'+(i>0?'<br>'+_embM(i):'')+'<br><span style="font-size:9px;color:#b91c1c;">sin stock '+(a.os||0)+'</span></td>'; }
 function _embFila(a,lbl,tot){
-  var sin=a.b.CPG||0, conSG=['CPG','CCF','CNC'].reduce(function(t,x){return t+(a.b[x]||0);},0), conGuia=['ENT','RUTA','OTL'].reduce(function(t,x){return t+(a.b[x]||0);},0);
+  var sin=a.b.CPG||0, conSG=['CPG','CCF','CNC','OBS'].reduce(function(t,x){return t+(a.b[x]||0);},0), conGuia=['ENT','RUTA','OTL'].reduce(function(t,x){return t+(a.b[x]||0);},0);
   var pct=a.n?Math.round(conGuia/a.n*100):0, col=pct>=85?'#15803d':pct>=60?'#b45309':'#b91c1c';
   return '<tr'+(tot?' style="background:#f1f5f9;font-weight:700;"':'')+'><td>'+lbl+'</td>'+
     '<td style="text-align:right;"><b>'+a.n+'</b>'+(a.imp>0?'<br>'+_embM(a.imp,'Importe conocido en '+a.nImp+' de '+a.n+' pedidos')+(a.nImp<a.n?'<span style="color:#94a3b8;font-size:10px;">*</span>':''):'')+'</td>'+
-    _embCel(a,['ENT'])+_embCel(a,['RUTA','OTL'])+_embCel(a,['CPG'])+_embCel(a,['CCF'])+_embCel(a,['CNC'])+_embCel(a,['CRE','REC','ANU'])+
+    _embCel(a,['ENT'])+_embCel(a,['RUTA','OTL'])+_embCel(a,['CPG'])+_embCel(a,['CCF'])+_embCel(a,['CNC'])+_embCelObs(a)+_embCel(a,['CRE','REC','ANU'])+
     '<td style="text-align:right;font-weight:800;color:'+col+';">'+pct+'%</td></tr>';
 }
 function _embDM(iso){return iso?iso.slice(8,10)+'/'+iso.slice(5,7):'—';}
@@ -9241,20 +9331,21 @@ function embRender(){
   var d1=document.getElementById('emb-d1').value, d2=document.getElementById('emb-d2').value;
   if(!d1||!d2){ embRango(7); return; }
   ['ed-dia','ed-can'].forEach(function(id){ var cv=document.getElementById(id), w=cv&&cv.parentNode; if(w){ if(EMB.conf) w.removeAttribute('data-vacio'); else w.setAttribute('data-vacio','Sin datos todavía — pulsa ☁️ Actualizar desde Drive'); } });
-  if(!EMB.conf){ document.getElementById('emb-kpis').innerHTML=''; tb.innerHTML='<tr><td colspan="9" style="color:#64748b;padding:14px;">'+(EMB.busyDrive?'⏳ Leyendo los archivos de Drive…':'Aún no hay datos cargados. Pulsa <b>☁️ Actualizar desde Drive</b> (o sube los archivos a mano) para ver el embudo.')+'</td></tr>';
+  if(!EMB.conf&&!EMB.espe){ document.getElementById('emb-kpis').innerHTML=''; tb.innerHTML='<tr><td colspan="10" style="color:#64748b;padding:14px;">'+(EMB.busyDrive?'⏳ Leyendo los archivos de Drive…':'Aún no hay datos cargados. Pulsa <b>☁️ Actualizar desde Drive</b> (o sube los archivos a mano) para ver el embudo.')+'</td></tr>';
     document.getElementById('emb-can').innerHTML=''; document.getElementById('emb-pend').innerHTML=''; document.getElementById('emb-desp').innerHTML=''; return; }
-  var sel=document.getElementById('emb-canal'), cv=sel.value, cans={};
-  Object.keys(EMB.conf).forEach(function(k){ var o=EMB.conf[k]; if(o.f>=d1&&o.f<=d2) cans[o.canal]=1; });
+  var sel=document.getElementById('emb-canal'), cv=sel.value, cans={}, all=embAnalisis(d1,d2,'');
+  all.forEach(function(r){ cans[r.o.canal]=1; });
   sel.innerHTML='<option value="">Todos los canales</option>'+Object.keys(cans).sort().map(function(c){return '<option value="'+_preE(c)+'"'+(c===cv?' selected':'')+'>'+_preE(c)+'</option>';}).join('');
-  var filas=embAnalisis(d1,d2,sel.value), T=_embAgg(filas,function(){return 'T';})[0]||{n:0,imp:0,nImp:0,b:{},bi:{}};
+  var filas=sel.value?all.filter(function(r){return r.o.canal===sel.value;}):all, T=_embAgg(filas,function(){return 'T';})[0]||{n:0,imp:0,nImp:0,b:{},bi:{},ot:{},os:0};
   var g=function(x){return T.b[x]||0;}, conGuia=g('ENT')+g('RUTA')+g('OTL'), pend=g('CPG')+g('CCF')+g('CNC'), perd=g('CRE')+g('REC')+g('ANU');
-  var rec=g('REC'), efe=(g('ENT')+rec)?Math.round(g('ENT')/(g('ENT')+rec)*100):0;
+  var obsN=g('OBS'), obsI=(T.bi.OBS||0), rec=g('REC'), efe=(g('ENT')+rec)?Math.round(g('ENT')/(g('ENT')+rec)*100):0;
   var impGuia=(T.bi.ENT||0)+(T.bi.RUTA||0)+(T.bi.OTL||0), impPend=(T.bi.CPG||0)+(T.bi.CCF||0)+(T.bi.CNC||0);
   document.getElementById('emb-kpis').innerHTML=
     '<div class="kpi k-blue"><div class="kl">Pedidos cargados</div><div class="kv">'+T.n.toLocaleString('es-PE')+'</div></div>'+
     '<div class="kpi k-green"><div class="kl">Entregados</div><div class="kv">'+g('ENT').toLocaleString('es-PE')+'</div><div class="kl" style="text-transform:none;font-weight:500;">'+_embS(T.bi.ENT)+'</div></div>'+
     '<div class="kpi k-blue"><div class="kl">Con guía (entregado + ruta)</div><div class="kv">'+(T.n?Math.round(conGuia/T.n*100):0)+'%</div><div class="kl" style="text-transform:none;font-weight:500;">'+_embS(impGuia)+'</div></div>'+
     '<div class="kpi k-amber"><div class="kl">Pendientes sin guía</div><div class="kv">'+pend.toLocaleString('es-PE')+'</div>'+(impPend>0?'<div class="kl" style="text-transform:none;font-weight:500;">'+_embS(impPend)+' conocido</div>':'')+'</div>'+
+    '<div class="kpi k-red" title="'+_preE(Object.keys(T.ot||{}).map(function(x){return x+': '+T.ot[x];}).join(' · '))+'"><div class="kl">Observados (sin stock: '+(T.os||0)+')</div><div class="kv">'+obsN.toLocaleString('es-PE')+'</div>'+(obsI>0?'<div class="kl" style="text-transform:none;font-weight:500;">'+_embS(obsI)+' conocido</div>':'')+'</div>'+
     '<div class="kpi k-red"><div class="kl">Rechazados / anulados</div><div class="kv">'+perd.toLocaleString('es-PE')+'</div></div>'+
     '<div class="kpi k-purple"><div class="kl">Efectividad de entrega</div><div class="kv">'+efe+'%</div><div class="kl" style="text-transform:none;font-weight:500;">entregado / (entregado + rechazo)</div></div>';
   var dias=_embAgg(filas,function(r){return r.o.f;}).sort(function(a,b){return a.k<b.k?1:-1;});
@@ -9272,7 +9363,7 @@ function embRender(){
   // pendientes (v38: todo pedido lleva motivo — manual > Observados/ESPE > Confirmaciones)
   var pf=document.getElementById('emb-pf').value, hoy=_preHoy(), faltaS=_embFalta();
   try{ embCobertura(filas,d1,d2); }catch(e){}
-  var baseL=filas.filter(function(r){ return (pf==='PEND')?(r.b==='CPG'||r.b==='CCF'||r.b==='CNC'):(r.b!=='ENT'&&r.b!=='ANU'&&r.b!=='CRE'); });
+  var baseL=filas.filter(function(r){ return (pf==='PEND')?(r.b==='CPG'||r.b==='CCF'||r.b==='CNC'||r.b==='OBS'):(r.b!=='ENT'&&r.b!=='ANU'&&r.b!=='CRE'); });
   var pmE=document.getElementById('emb-pm'), pm=pmE.value||'TODOS', cnt={}, cl={};
   baseL.forEach(function(r){ cnt[r.mot.c]=(cnt[r.mot.c]||0)+1; cl[r.mot.c]=r.mot.t; });
   var mkeys=Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x];});
@@ -9291,19 +9382,20 @@ function embRender(){
     var ek=_preE(r.k).replace(/'/g,'&#39;');
     var sgc=sg?'<span class="chip '+(sg.st==='OBSERVADO'?'c-rojo':sg.st==='ENTREGADO'||sg.st==='ENTRANSITO'?'c-verde':'c-gris')+'">'+_preE(sg.st)+'</span>'+(sg.ob?'<div style="font-size:9px;color:#64748b;max-width:140px;">'+_preE(sg.ob).slice(0,48)+'</div>':''):'<span style="color:#cbd5e1;">—</span>';
     return '<tr><td>'+_embDM(o.f)+'</td><td>'+_preE(o.canal)+'</td><td class="mono">'+_preE(o.ped)+'</td><td>'+_preE(o.cli).slice(0,28)+'</td>'+
-      '<td><span class="chip '+(r.b==='CPG'?'c-amber':r.b==='CCF'?'c-gris':r.b==='CNC'?'c-rojo':'c-gris')+'">'+EMB_B[r.b]+'</span>'+(o.e==='PROGRAMADO'&&/^\d{4}-/.test(o.d)?' <span style="font-size:9px;color:#64748b;">p/ '+_embDM(o.d)+'</span>':'')+'</td>'+
+      '<td><span class="chip '+(r.b==='CPG'?'c-amber':r.b==='CCF'?'c-gris':r.b==='CNC'?'c-rojo':'c-gris')+'">'+EMB_B[r.b]+'</span>'+(r.b==='CPG'&&o.e==='PROGRAMADO'&&/^\d{4}-/.test(o.d)?' <span style="font-size:9px;color:#64748b;">p/ '+_embDM(o.d)+'</span>':'')+'</td>'+
       '<td>'+sgc+'</td>'+
+      '<td style="font-size:10px;">'+(r.obsT?'<span class="chip '+(r.obsSS?'c-rojo':'c-amber')+'">'+_preE(r.obsT)+'</span>':'<span style="color:#cbd5e1;">—</span>')+'</td>'+
       '<td style="text-align:right;">'+(r.imp!=null?_embM(r.imp,'Fuente del importe: '+r.impSrc):'<span style="color:#cbd5e1;" title="Sin importe: no está en el ESPE, ni validado, ni en tránsito">—</span>')+'</td><td>'+flags.join(' ')+'</td>'+
       '<td><select class="sel" style="font-size:10px;max-width:200px;" onchange="embSetMot(\''+ek+'\',this.value)">'+opts+'</select>'+
         '<div style="font-size:9px;margin-top:2px;color:'+(mt.m?'#7c3aed':'#64748b')+';" title="'+_preE(mt.src+(mt.d?' · '+mt.d:''))+'"><b>'+_preE(mt.t)+'</b> · '+_preE(mt.src.split(' — ')[0])+(mt.d?' · '+_preE(String(mt.d).slice(0,40)):'')+'</div></td>'+
       '<td><input class="si" style="font-size:10px;width:150px;" value="'+_preE(es.n||'')+'" placeholder="nota…" onchange="embSetNota(\''+ek+'\',this.value)"></td>'+
       '<td style="font-size:9px;color:#64748b;" title="'+_preE((es.h||[]).map(function(h){return new Date(h[0]).toLocaleString('es-PE')+' · '+h[1]+' · '+(EMB_MOT[h[2]]||'')+(h[3]?' · '+h[3]:'');}).join('\n'))+'">'+(es.ts?_preE(es.por||'')+' '+new Date(es.ts).toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit'}):'')+'</td></tr>'; }).join('')
-    :'<tr><td colspan="11" style="color:#64748b;padding:12px;">Sin pedidos con ese criterio en el rango.</td></tr>';
+    :'<tr><td colspan="12" style="color:#64748b;padding:12px;">Sin pedidos con ese criterio en el rango.</td></tr>';
 }
 function embExportar(){
   var l=EMB.vista||[]; if(!l.length){alert('No hay pedidos en la lista.');return;}
-  var rows=l.map(function(r){ var es=EMB.est[r.k]||{}; return [r.o.f,r.o.canal,r.o.ped,r.o.cli,EMB_B[r.b],r.o.d||'',r.sg?r.sg.st:'',r.sg?r.sg.ob:'',r.imp!=null?r.imp:'',r.impSrc||'',r.age,r.mot.t,r.mot.src+(r.mot.d?' · '+r.mot.d:''),es.n||'',es.por||'',r.o.dis,r.o.pr]; });
-  exportarExcelMerpes({datos:rows,cabeceras:['Fecha venta','Canal','N° Pedido','Cliente','Estado','Detalle / fecha programada','Estado SIG (ESPE)','Observación SIG','Importe (S/)','Fuente del importe','Días desde venta','Motivo','Fuente del motivo','Nota','Actualizó','Distrito','Producto'],
+  var rows=l.map(function(r){ var es=EMB.est[r.k]||{}; return [r.o.f,r.o.canal,r.o.ped,r.o.cli,EMB_B[r.b],r.o.d||'',r.sg?r.sg.st:'',r.obsT||'',r.sg?r.sg.ob:'',r.imp!=null?r.imp:'',r.impSrc||'',r.age,r.mot.t,r.mot.src+(r.mot.d?' · '+r.mot.d:''),es.n||'',es.por||'',r.o.dis,r.o.pr]; });
+  exportarExcelMerpes({datos:rows,cabeceras:['Fecha venta','Canal','N° Pedido','Cliente','Estado','Detalle / fecha programada','Estado SIG (ESPE)','Tipo de observado','Observación SIG','Importe (S/)','Fuente del importe','Días desde venta','Motivo','Fuente del motivo','Nota','Actualizó','Distrito','Producto'],
     titulo:'EMBUDO DE DESPACHO — PEDIDOS PENDIENTES',subtitulo:'Cargado vs. despachado · '+document.getElementById('emb-d1').value+' al '+document.getElementById('emb-d2').value,
     filtros:'',archivo:'Embudo_Pendientes_'+_preHoy(),sheetName:'Pendientes',
     kpis:[{val:l.length,lbl:'Pedidos listados',color:'amber'}]});
@@ -9325,137 +9417,222 @@ function embIniciar(){
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',embIniciar); else embIniciar();
 // ===================================================
-// v43 — 🔎 ESTATUS DE PEDIDOS (consulta para Comercial y Compras). Pestaña nueva.
-// Estatus prioritario = Reporte ESPE (SIG). Si el pedido NO está en el ESPE → estatus del reporte de Tránsito (Drive de logística, incl. MBR/Mybees).
-// Último recurso (referencial): Gestión Confirmaciones. Solo LEE EMB.espe / EMB.log / EMB.conf / EMB.vend / D.obsProductos; no modifica otras pestañas.
+// v43 → v45 — 🔎 ESTATUS DE PEDIDOS (consulta para Comercial y Compras). v45: tarjetas con etapas, filtros y alertas por diferencias.
+// El ESPE (SIG) manda: universo, fecha y estatus. Confirmaciones, Tránsito, Mybees y Base diaria (se llenan a mano) y RPTR / Docs relacionados (SIG)
+// se muestran como COMPLEMENTO, y se marca con ⚠ cuando difieren del ESPE. Solo LEE EMB.*; no modifica otras pestañas.
 // ===================================================
-var EP={sig:'',rows:[],vista:[],lim:300,g:'',T:null};
+var EP={sig:'',rows:[],vista:[],lim:60,g:'',T:null,ixk:{}};
 var EP_G={ENT:'Entregado',RUTA:'En tránsito / programado',PEND:'En proceso',OBS:'Observado',REC:'Rechazo',ANU:'Anulado',SIN:'Sin estatus'};
 var EP_GC={ENT:'c-verde',RUTA:'c-azul',PEND:'c-amber',OBS:'c-rojo',REC:'c-morado',ANU:'c-gris',SIN:'c-gris'};
-var EP_GK={ENT:'k-green',RUTA:'k-blue',PEND:'k-amber',OBS:'k-red',REC:'k-purple',ANU:'',SIN:''};
+var EP_CK=[['','Todos'],['PROC','En proceso'],['OBS','Observados'],['PRG','Programados'],['RUTA','En ruta'],['ENT','Entregados'],['REC','Rechazos'],['ALERT','Con alerta'],['ANU','Anulados']];
 var EP_E={ENTREGADO:['Entregado','ENT'],ENTRANSITO:['En tránsito','RUTA'],PROGRAMADO:['Programado','RUTA'],FACTURADO:['Facturado, falta despachar','PEND'],APROBADO:['Aprobado, falta facturar','PEND'],
   SERVPEND:['Servicio pendiente (p. ej. gas)','PEND'],CONFIRMADO:['Confirmado','PEND'],NOCONTACTADO:['No contactado','PEND'],CONSTOCK:['Con stock (por despachar)','PEND'],
   OBSERVADO:['Observado','OBS'],REGULARIZACION:['En regularización','OBS'],RECHAZOTEL:['Rechazo telefónico','REC'],RECHAZADO:['Rechazado','REC'],ANULADO:['Anulado','ANU']};
+var EP_ST=['Venta','Carga SIG','Stock','Confirmación','GR y ruta','Entrega'];
 function _epN(s){ return _embN(s).replace(/[ _\-]/g,''); }
 function _epTit(s){ s=String(s||'').toLowerCase(); return s.charAt(0).toUpperCase()+s.slice(1); }
 function _epD(v){ v=String(v==null?'':v).trim(); var m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2); m=v.match(/^(\d{4}-\d{2}-\d{2})/); return m?m[1]:''; }
 function _epDM(iso){ return iso?iso.slice(8,10)+'/'+iso.slice(5,7):'—'; }
+function _epDH(v){ v=String(v||''); if(/^\d{5}(\.\d+)?$/.test(v)){ var dt=new Date(Math.round((+v-25569)*864e5)), z=function(n){return ('0'+n).slice(-2);}; return z(dt.getUTCDate())+'/'+z(dt.getUTCMonth()+1)+' '+z(dt.getUTCHours())+':'+z(dt.getUTCMinutes()); } var m=v.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/); return m?(m[3]+'/'+m[2]+' '+m[4]):(_epD(v)?_epDM(_epD(v)):''); }
+function _epGrp(b){ return b==='ENT'?'ENT':(b==='RUTA'||b==='OTL')?'RUTA':b==='REC'?'REC':b==='ANU'?'ANU':'PEND'; }
+function _epRk(g){ return g==='ENT'?3:g==='RUTA'?2:(g==='PEND'||g==='OBS')?1:0; }
 // Producto por pedido: 1º Reporte RPTR (Drive), 2º "Observados — Productos" (pestaña Carga de Datos), 3º Gestión Confirmaciones
 function epProd(){
   var m={}; try{ (D.obsProductos||[]).forEach(function(x){ var p=String(x.numero||'').replace(/^0+/,''); if(!p) return; (m[p]||(m[p]=[])).push(x); }); }catch(e){}
   return m;
 }
+// índice por fuente (Tránsito / Mybees / Base): pedido sin ceros → registro (los números cortos se cruzan por número + canal)
+function _epIxK(kd){
+  var P=EMB.parsed&&EMB.parsed[kd]; if(!P) return null; var c=EP.ixk[kd]; if(c&&c.P===P) return c;
+  var I={}, S={}; Object.keys(P).forEach(function(k){ var o=P[k], q=String(o.ped).replace(/^0+/,''); if(String(o.ped).length>=8) I[q]=o; else S[q+'|'+_embN(o.canal)]=o; });
+  return EP.ixk[kd]={P:P,I:I,S:S};
+}
+function _epLk(kd,p,cands){ var x=_epIxK(kd); if(!x) return null; if(x.I[p]) return x.I[p]; if(p.length>=8) return null; for(var i=0;i<cands.length;i++){ if(cands[i]&&x.S[p+'|'+_embN(cands[i])]) return x.S[p+'|'+_embN(cands[i])]; } return null; }
+var EP_DRV={trans:'Tránsito',data:'Mybees (Excel Miguel)',base:'Base diaria'};
 function epBuild(){
-  var E=EMB.espe||null, conf=EMB.conf||{}, L=EMB.log||{}, rows=[], uC={}, uL={}, cI={}, lI={}, P=epProd(), hoy=_preHoy();
-  Object.keys(conf).forEach(function(k){ var p=conf[k].ped; if(p.length>=8) cI[p.replace(/^0+/,'')]=k; });
-  Object.keys(L).forEach(function(k){ var p=L[k].ped; if(p.length>=8) lI[p.replace(/^0+/,'')]=k; });
+  var E=EMB.espe||null, conf=EMB.conf||{}, L=EMB.log||{}, rows=[], uC={}, uL={}, P=epProd(), hoy=_preHoy(), ix=_embIdx(), fs=_embFalta(), mx=EMB.espeMax||'';
   function mk(p,sg,ck,lk){
-    var o=ck?conf[ck]:null, l=lk?L[lk]:null, r={ped:(sg?p:(o?o.ped:l.ped)),sg:sg,o:o,l:l,k:(ck||lk||p)}, g, lbl, src, obs='', cc, vd;
-    r.f=(sg&&_epD(sg.fv))||(o&&o.f)||(l&&l.fb)||(sg&&sg.fd)||'';
+    var o=ck?conf[ck]:null, l=lk?L[lk]:null, r={ped:(sg?p:(o?o.ped:l.ped)),sg:sg,o:o,l:l,k:(ck||lk||('E|'+p))}, g, lbl, src, obs='', cc, vd, pk=String(r.ped).replace(/^0+/,''), cands;
+    r.f=(sg&&(_embFv(sg.fv)||sg.fd))||(o&&o.f)||(l&&l.fb)||'';
     cc=(sg&&String(sg.cc||'').trim())||(sg&&String(sg.en||'').trim())||(o&&o.canal)||(l&&l.canal)||'';
     r.canal=_embN(cc)||'(SIN CANAL)';
-    r.cli=(sg&&sg.cli)||(o&&o.cli)||''; r.ven=(sg&&sg.ve)||''; r.dis=(sg&&sg.di)||(o&&o.dis)||'';
-    if(sg&&sg.st){ var e=EP_E[_epN(sg.st)]; lbl=e?e[0]:_epTit(sg.st); g=e?e[1]:'PEND'; src='ESPE'; obs=sg.ob||''; }
+    r.cc1=_embN((sg&&(sg.c1||sg.en))||'').replace(/^PAY JOY$/,'PAYJOY'); if(/^\d+$/.test(r.cc1)) r.cc1=''; if(!r.cc1) r.cc1='(SIN CENTRO DE COSTO)';
+    r.cli=(sg&&sg.cli)||(o&&o.cli)||''; r.ven=(sg&&sg.ve)||''; r.dis=(sg&&sg.di)||(o&&o.dis)||''; r.dni=(sg&&sg.ru)||'';
+    r.sgs=sg?_epN(sg.st):'';
+    if(sg&&sg.st){ var e=EP_E[r.sgs]; lbl=e?e[0]:_epTit(sg.st); g=e?e[1]:'PEND'; src='ESPE'; obs=sg.ob||''; }
     else if(l){ g=(l.b==='ENT'?'ENT':l.b==='RUTA'?'RUTA':l.b==='REC'?'REC':l.b==='ANU'?'ANU':'PEND'); lbl=({ENT:'Entregado',RUTA:(l.e&&/PROGR/.test(l.e)?'Programado':'En tránsito'),REC:'Rechazo en entrega',ANU:'Anulado'})[l.b]||(_epTit(l.e)||'En gestión logística'); src='TRANS'; obs=l.rj||''; }
     else if(o){ g=(o.e==='RECHAZO'?'REC':'PEND'); lbl={CONFIRMADO:'Confirmado (sin SIG ni tránsito)',PROGRAMADO:'Programado (sin SIG ni tránsito)','NO CONTACTADO':'No contactado (sin SIG ni tránsito)',RECHAZO:'Rechazo en confirmación'}[o.e]||_epTit(o.e); src='CONF'; obs=(o.m||'')||(/^\d{4}-/.test(o.d)?('para '+_epDM(o.d)):(o.d||'')); }
     else { g='SIN'; lbl='Sin estatus'; src=''; }
+    // tipo de OBSERVADO (sin stock, por cambiar…) y "sin stock" detectado en Pre-Observados aunque el ESPE aún no lo marque
+    r.obsT=''; r.obsSS=0;
+    if(sg&&g==='OBS'){ var ot=_embObsTipo(sg); r.obsT=ot.t; r.obsSS=ot.ss; }
+    else if((g==='PEND'||r.sgs==='PROGRAMADO')&&(fs[pk]||fs[r.ped])&&r.sgs!=='ENTREGADO'){ g='OBS'; lbl='Observado'; r.obsT='Sin stock (Pre-Observados)'; r.obsSS=1; }
     r.g=g; r.lbl=lbl; r.src=src; r.obs=String(obs||'').trim();
-    r.fe=(sg&&sg.fe)||''; r.age=r.fe?_preDifDias(hoy,r.fe):null;
+    r.fh=(sg&&sg.fh)||''; r.fe=(sg&&sg.fe)||''; r.age=r.fe?_preDifDias(hoy,r.fe):null; r.edad=r.f?_preDifDias(hoy,r.f):null;
     vd=EMB.vend&&EMB.vend[r.ped];
     r.imp=(sg&&sg.i>0)?sg.i:(l&&l.costo>0)?l.costo:(vd?vd.i:null);
-    // logística (tránsito)
-    r.tg=l?(l.b==='ENT'?'ENT':l.b==='RUTA'?'RUTA':l.b==='REC'?'REC':l.b==='ANU'?'ANU':'PEND'):'';
-    r.tTxt=l?(({ENT:'Entregado',RUTA:'En ruta',OTL:'En gestión logística',REC:'Rechazo',ANU:'Anulado'})[l.b]+(l.fd?' · desp. '+_epDM(l.fd):'')+(l.tr?' · '+l.tr:'')+(l.pl?' · '+l.pl:'')):'';
-    r.dif=!!(sg&&sg.st&&l&&r.tg&&r.tg!==g&&!(g==='RUTA'&&r.tg==='RUTA'));
+    // complementos: cada drive por separado
+    cands=[sg&&sg.cc,sg&&sg.en,r.canal]; r.dr={};
+    ['trans','data','base'].forEach(function(kd){ var x=_epLk(kd,pk,cands); if(x) r.dr[kd]=x; });
+    r.tg=l?_epGrp(l.b):'';
+    r.tTxt=l?(({ENT:'Entregado',RUTA:'En ruta',OTL:'En gestión logística',REC:'Rechazo',ANU:'Anulado'})[l.b]||l.e||'')+(l.fd?' · desp. '+_epDM(l.fd):'')+(l.tr?' · '+l.tr:'')+(l.pl?' · '+l.pl:''):'';
     r.cTxt=o?(_epTit(o.e)+(o.m?' · '+o.m:'')):'';
-    var pk=String(r.ped).replace(/^0+/,''), pr=P[pk], pt='', rp=(EMB.rptr&&EMB.rptr[pk])||null;
-    if(rp){ r.guia=rp.guia||''; r.fg=rp.fg||''; r.placa=rp.placa||''; r.chofer=rp.chofer||''; if(r.guia) r.tTxt=(r.tTxt?r.tTxt+' · ':'')+'Guía '+r.guia+(r.fg?' ('+_epDM(r.fg)+')':'')+(!l&&rp.placa?' · '+rp.placa:''); }
-    if(rp&&rp.lines&&rp.lines.length){ pt=rp.lines.slice(0,3).map(function(x){ return x.c+' '+String(x.d||'').slice(0,38)+(x.u?' ×'+x.u:''); }).join(' | ')+(rp.lines.length>3?' (+'+(rp.lines.length-3)+' más)':''); r.prodSrc='rptr'; }
-    else if(pr&&pr.length){ pt=pr.slice(0,3).map(function(x){ return x.cod+' '+String(x.descrip||'').slice(0,38)+(x.unid?' ×'+x.unid:''); }).join(' | ')+(pr.length>3?' (+'+(pr.length-3)+' más)':''); r.prodSrc='obs'; }
+    var rp=(EMB.rptr&&EMB.rptr[pk])||null, dc=(EMB.docs&&EMB.docs[pk])||null, pr=P[pk], pt='';
+    r.guia=rp?(rp.guia||''):''; r.fg=rp?(rp.fg||''):''; r.fac=rp?(rp.fac||''):''; r.ff=rp?(rp.ff||''):''; r.placa=rp?(rp.placa||''):''; r.chofer=rp?(rp.chofer||''):'';
+    r.docs=dc?dc.docs:[]; var gdoc=r.docs.filter(function(d){return d.cm==='211';})[0]; r.gdoc=gdoc?(gdoc.pe.replace(/^\d+-/,'')+'-'+gdoc.n):'';
+    r.hasG=!!(r.guia||r.gdoc);
+    r.lines=[];
+    if(rp&&rp.lines&&rp.lines.length){ r.lines=rp.lines.map(function(x){return {c:x.c,d:x.d,u:x.u};}); pt=rp.lines.slice(0,3).map(function(x){ return x.c+' '+String(x.d||'').slice(0,38)+(x.u?' ×'+x.u:''); }).join(' | ')+(rp.lines.length>3?' (+'+(rp.lines.length-3)+' más)':''); r.prodSrc='rptr'; }
+    else if(pr&&pr.length){ r.lines=pr.map(function(x){return {c:String(x.cod||''),d:String(x.descrip||''),u:x.unid||0};}); pt=pr.slice(0,3).map(function(x){ return x.cod+' '+String(x.descrip||'').slice(0,38)+(x.unid?' ×'+x.unid:''); }).join(' | ')+(pr.length>3?' (+'+(pr.length-3)+' más)':''); r.prodSrc='obs'; }
     else if(o&&o.pr){ pt=o.pr; }
     r.prod=pt;
-    r.blob=_embN([r.ped,r.cli,r.ven,r.dis,r.canal,r.canal.replace(/ /g,''),r.lbl,r.obs,pt,(sg&&sg.ru)||'',(sg&&sg.en)||'',(r.guia||''),(rp&&rp.lines?rp.lines.map(function(x){return x.c+' '+x.d;}).join(' '):''),(pr||[]).map(function(x){return x.cod+' '+x.descrip;}).join(' ')].join(' '));
+    var cs={}; r.lines.forEach(function(x){ try{ cs[inferirCat(x.c,x.d)||'OTROS']=1; }catch(e){} }); r.cats=Object.keys(cs);
+    // etapa actual → chips superiores
+    r.ck=(r.g==='ENT')?'ENT':(r.g==='ANU')?'ANU':(r.g==='REC')?'REC':(r.g==='OBS')?'OBS':(r.sgs==='PROGRAMADO'||(!sg&&o&&o.e==='PROGRAMADO')||(!sg&&l&&/PROGR/.test(l.e||'')))?'PRG':(r.g==='RUTA')?'RUTA':(r.g==='SIN')?'SIN':'PROC';
+    epEtapas(r); epAlertas(r,mx,ix);
+    r.keys=[pk,String(r.ped),String(r.dni||'').replace(/^0+/,''),String(r.dni||'')].concat(r.lines.map(function(x){return String(x.c).replace(/^0+/,'');}),r.lines.map(function(x){return String(x.c);}),[String(r.guia||'').replace(/\D/g,'').replace(/^0+/,''),String(r.gdoc||'').replace(/\D/g,'').replace(/^0+/,'')]).filter(Boolean);
+    r.blob=_embN([r.ped,r.cli,r.ven,r.dis,r.canal,r.canal.replace(/ /g,''),r.cc1,r.lbl,r.obs,r.obsT,pt,r.dni,(sg&&sg.en)||'',r.guia,r.gdoc,r.placa,r.chofer,
+      r.lines.map(function(x){return x.c+' '+x.d;}).join(' '),(o&&o.pr)||'',(o&&o.resp)||''].join(' '));
     return r;
   }
-  if(E) Object.keys(E).forEach(function(p){ if(p==='__max') return; var sg=E[p]; if(!sg.st) return; var ck=cI[p]||null, lk=lI[p]||null; if(ck) uC[ck]=1; if(lk) uL[lk]=1; rows.push(mk(p,sg,ck,lk)); });
-  Object.keys(conf).forEach(function(k){ if(uC[k]) return; var o=conf[k], lk=L[k]?k:(o.ped.length>=8?(lI[o.ped.replace(/^0+/,'')]||null):null); if(lk) uL[lk]=1; rows.push(mk(o.ped,null,k,lk)); });
+  if(E) Object.keys(E).forEach(function(p){ if(p==='__max') return; var sg=E[p]; if(!sg.st) return; var ck=_embPorEspe(ix,ix.cS,ix.cI,p,sg), lk=(ck&&L[ck])?ck:_embPorEspe(ix,ix.lS,ix.lI,p,sg); if(ck) uC[ck]=1; if(lk) uL[lk]=1; rows.push(mk(p,sg,ck,lk)); });
+  Object.keys(conf).forEach(function(k){ if(uC[k]) return; var o=conf[k], lk=L[k]?k:(o.ped.length>=8?(ix.lI[o.ped.replace(/^0+/,'')]||null):null); if(lk) uL[lk]=1; rows.push(mk(o.ped,null,k,lk)); });
   Object.keys(L).forEach(function(k){ if(uL[k]) return; rows.push(mk(L[k].ped,null,null,k)); });
   return rows;
 }
-function epSig(){ return [EMB.loadedAt?EMB.loadedAt.getTime():0,(D.obsProductos||[]).length,Object.keys(EMB.vend||{}).length].join('|'); }
+// 6 etapas (como el seguimiento de Merpes Outlet): ok = hecho · cur = en curso · err = trabado · off = pendiente
+function epEtapas(r){
+  var s=r.sgs, g=r.g, sg=r.sg, o=r.o, E=['off','off','off','off','off','off'], t=['','','','','',''];
+  var cOK=!!(o&&(o.e==='CONFIRMADO'||o.e==='PROGRAMADO')), anu=(g==='ANU');
+  E[0]='ok'; t[0]=r.f?_epDM(r.f):'';
+  if(sg){ E[1]='ok'; t[1]='en ESPE'; } else { E[1]=(r.f&&EMB.espeMax&&r.f<=EMB.espeMax&&EMB.espe)?'err':'off'; t[1]=E[1]==='err'?'no está en el ESPE':'sin ESPE'; }
+  if(anu){ E[2]=E[3]=E[4]=E[5]='off'; t[5]='anulado'; r.et=E; r.ett=t; return; }
+  var pasoStock=/^(ENTREGADO|ENTRANSITO|PROGRAMADO|FACTURADO|CONFIRMADO|CONSTOCK)$/.test(s)||(!sg&&(g==='ENT'||g==='RUTA'||cOK));
+  if(r.obsSS){ E[2]='err'; t[2]='sin stock'; } else if(g==='OBS'){ E[2]='cur'; t[2]=r.obsT||'observado'; } else if(pasoStock){ E[2]='ok'; t[2]='con stock'; } else if(sg||o||r.l){ E[2]=(s==='APROBADO'||s==='SERVPEND'||s==='NOCONTACTADO')?'cur':'off'; }
+  if(/^(CONFIRMADO|PROGRAMADO|FACTURADO|ENTRANSITO|ENTREGADO)$/.test(s)||(!sg&&(cOK||g==='ENT'||g==='RUTA'))){ E[3]='ok'; t[3]='confirmado'; }
+  else if(/^(NOCONTACTADO|RECHAZOTEL|RECHAZADO)$/.test(s)||(!sg&&o&&/NO CONTACTADO|RECHAZO/.test(o.e))){ E[3]='err'; t[3]=(s==='NOCONTACTADO'||(o&&o.e==='NO CONTACTADO'))?'no contactado':'rechazo'; }
+  else if(s==='CONSTOCK'||s==='APROBADO'){ E[3]='cur'; }
+  if(r.hasG||s==='ENTRANSITO'||s==='ENTREGADO'||g==='ENT'||g==='RUTA'&&!sg){ E[4]='ok'; t[4]=r.guia||r.gdoc||'con guía'; }
+  else if(s==='PROGRAMADO'||s==='FACTURADO'){ E[4]='cur'; t[4]=s==='PROGRAMADO'?'programado':'facturado'; }
+  if(g==='ENT'){ E[5]='ok'; t[5]='entregado'; } else if(g==='RUTA'&&(s==='ENTRANSITO'||(!sg&&r.l&&r.l.b==='RUTA'))){ E[5]='cur'; t[5]='en ruta'; }
+  if(g==='REC'){ E[5]='err'; t[5]='rechazo'; if(E[3]!=='err'&&sg&&s!=='RECHAZOTEL'&&s!=='RECHAZADO') E[3]='ok'; }
+  r.et=E; r.ett=t;
+}
+// diferencias entre el ESPE/RPTR (SIG) y los drives que llenan los usuarios
+function epAlertas(r,mx,ix){
+  var A=[], g=r.g, sg=r.sg, o=r.o, ge=(g==='ANU'||g==='REC')?g:(g==='OBS'?'PEND':g), kd, x, dg, rk;
+  if(sg){
+    ['trans','data','base'].forEach(function(kd){ x=r.dr[kd]; if(!x) return; dg=_epGrp(x.b); if(dg===ge||(dg==='PEND'&&g==='OBS')) return;
+      rk=_epRk(dg)-_epRk(ge==='PEND'?'PEND':ge); var tx;
+      if(dg==='REC'||dg==='ANU'||ge==='REC'||ge==='ANU') tx=EP_DRV[kd]+' dice «'+_epTit(x.e||dg)+'» y el ESPE «'+r.lbl+'»';
+      else if(rk>0) tx=EP_DRV[kd]+' ya lo tiene «'+_epTit(x.e||dg)+'» pero el ESPE aún dice «'+r.lbl+'» (SIG por actualizar)';
+      else tx=EP_DRV[kd]+' sigue en «'+_epTit(x.e||dg)+'»; el ESPE ya dice «'+r.lbl+'» (drive atrasado)';
+      A.push({lv:(rk>0||dg==='REC'||dg==='ANU'||ge==='REC'||ge==='ANU')?(rk>0?'r':'a'):'i',t:tx,kd:kd}); });
+    if(o){ var c=o.e;
+      if((c==='CONFIRMADO'||c==='PROGRAMADO')&&g==='OBS'&&r.obsSS) A.push({lv:'r',t:'Confirmaciones lo ve «'+_epTit(c)+'» pero el ESPE lo tiene sin stock ('+(r.obsT||'Observado')+')',kd:'conf'});
+      else if((c==='NO CONTACTADO'||c==='RECHAZO')&&(g==='ENT'||g==='RUTA')) A.push({lv:'a',t:'Confirmaciones dice «'+_epTit(c)+'» pero el ESPE ya lo tiene «'+r.lbl+'»',kd:'conf'});
+      else if((c==='CONFIRMADO'||c==='PROGRAMADO')&&(g==='ANU'||g==='REC')) A.push({lv:'a',t:'Confirmaciones lo tiene «'+_epTit(c)+'» y el ESPE «'+r.lbl+'»',kd:'conf'}); }
+    if(r.hasG&&(g==='PEND'||g==='OBS')) A.push({lv:'a',t:'El RPTR / Docs relacionados ya tiene guía ('+(r.guia||r.gdoc)+') pero el ESPE sigue «'+r.lbl+'»',kd:'rptr'});
+    if(!r.hasG&&!r.fac&&EMB.rptr&&r.sgs==='ENTRANSITO') A.push({lv:'a',t:'El ESPE dice «En tránsito» pero el RPTR no trae guía para este pedido',kd:'rptr'});
+  } else if(EMB.espe&&r.f&&mx&&ix.mn&&r.f>=ix.mn&&r.f<=mx&&String(r.ped).length>=8) A.push({lv:'a',t:'No figura en el ESPE: aún no está cargado al SIG (solo lo ven los drives)',kd:'sig'});
+  if((g==='PEND'||g==='OBS')&&r.edad!=null&&r.edad>=3&&r.edad<=45&&!r.hasG&&r.sgs!=='SERVPEND') A.push({lv:'a',t:r.edad+' días desde la venta y todavía sin guía',kd:'age'});
+  r.al=A; r.alert=A.some(function(a){return a.lv!=='i';});
+}
+function epSig(){ return [EMB.loadedAt?EMB.loadedAt.getTime():0,(D.obsProductos||[]).length,Object.keys(EMB.vend||{}).length,Object.keys(EMB.est||{}).length,(typeof PRE!=='undefined'&&PRE.cortes?PRE.cortes.length:0)].join('|'); }
 function epRango(n){ var h=_preHoy(), a=document.getElementById('ep-d1'), b=document.getElementById('ep-d2'); if(!a||!b) return; if(n===0){ a.value=''; b.value=''; } else { b.value=h; a.value=_preSumDias(h,-(n-1)); } epRender(true); }
 var _epT=null; function epBuscar(){ clearTimeout(_epT); _epT=setTimeout(function(){ epRender(true); },180); }
 function epGrupo(g){ EP.g=(EP.g===g)?'':g; epRender(true); }
-function epMas(){ EP.lim+=300; epRender(false); }
+function epMas(){ EP.lim+=60; epRender(false); }
+function epLimpiar(){ ['ep-q','ep-cc','ep-canal','ep-cat','ep-ven','ep-est'].forEach(function(i){ var e=document.getElementById(i); if(e) e.value=''; }); EP.g=''; epRender(true); }
 function epVisible(){ var p=document.getElementById('pane-est'); return !!(p&&p.classList.contains('on')); }
 function epEstadoSrc(){
   var f=document.getElementById('ep-src'); if(!f) return;
-  f.innerHTML=['espe','trans','data','base','conf','rptr'].map(function(kd){ var s=EMB.src[kd]; return '<span class="chip '+(s?'c-verde':'c-gris')+'" title="'+(s?_preE(s.name)+' · '+s.n.toLocaleString('es-PE')+' pedidos':'Aún no cargado')+'">'+_EMB_LBL[kd]+(s?' · '+new Date(s.mod).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):' · —')+'</span>'; }).join(' ');
+  f.innerHTML=['espe','rptr','docs','conf','trans','data','base'].map(function(kd){ var s=EMB.src[kd]; return '<span class="chip '+(s?'c-verde':'c-gris')+'" title="'+(s?_preE(s.name)+' · '+s.n.toLocaleString('es-PE')+' pedidos':'Aún no cargado')+'">'+_EMB_LBL[kd]+(s?' · '+new Date(s.mod).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):' · —')+'</span>'; }).join(' ');
+}
+function _epOpts(id,map,all,sel){ var e=document.getElementById(id); if(!e) return; var v=e.value; if(v&&!map[v]) map[v]=0; e.innerHTML='<option value="">'+all+'</option>'+Object.keys(map).sort(function(a,b){return map[b]-map[a]||(a<b?-1:1);}).map(function(c){return '<option value="'+_preE(c)+'"'+(c===v?' selected':'')+'>'+_preE(c)+' ('+map[c]+')</option>';}).join(''); }
+function epCard(r){
+  var gc=EP_GC[r.g]||'c-gris', st='', i, code=(r.lines&&r.lines[0]&&r.lines[0].c)||'';
+  for(i=0;i<6;i++) st+='<div class="ep-st ep-'+r.et[i]+'" title="'+EP_ST[i]+(r.ett[i]?' · '+_preE(r.ett[i]):'')+'"><i></i><span>'+EP_ST[i]+'</span><em>'+_preE(r.ett[i]||'')+'</em></div>';
+  var prod=r.lines&&r.lines.length?r.lines.slice(0,3).map(function(x){return '<div><b>'+_preE(x.c)+'</b> '+_preE(String(x.d||'').slice(0,46))+(x.u?' <span class="ep-u">×'+x.u+'</span>':'')+'</div>';}).join('')+(r.lines.length>3?'<div class="ep-u">+'+(r.lines.length-3)+' producto(s) más</div>':''):(r.prod?'<div>'+_preE(r.prod)+'</div>':'<div class="ep-u">Sin detalle de productos (carga el RPTR)</div>');
+  var al=r.al.map(function(a){ return '<div class="ep-al ep-al-'+a.lv+'">'+(a.lv==='i'?'ℹ ':'⚠ ')+_preE(a.t)+'</div>'; }).join('');
+  // complementos (lo que dicen los demás drives)
+  var cm=[], o=r.o, d, kd;
+  if(o) cm.push('<div><span class="chip c-gris">Confirmaciones</span> '+_preE(_epTit(o.e))+(o.m?' · '+_preE(o.m):'')+(/^\d{4}-/.test(o.d)?' · para '+_epDM(o.d):(o.d?' · '+_preE(o.d):''))+(o.resp?' · '+_preE(o.resp):'')+'</div>');
+  ['trans','data','base'].forEach(function(k){ d=r.dr[k]; if(d) cm.push('<div><span class="chip c-azul">'+EP_DRV[k]+'</span> '+_preE(_epTit(d.e||d.b))+(d.fd?' · desp. '+_epDM(d.fd):'')+(d.tr?' · '+_preE(d.tr):'')+(d.pl?' · '+_preE(d.pl):'')+(d.rj?' · rechazo: '+_preE(d.rj):'')+'</div>'); });
+  if(r.fac) cm.push('<div><span class="chip c-gris">Comprobante</span> '+_preE(r.fac)+(r.ff?' ('+_epDM(r.ff)+')':'')+'</div>');
+  if(r.guia||r.placa) cm.push('<div><span class="chip c-verde">RPTR</span> '+(r.guia?'Guía '+_preE(r.guia)+(r.fg?' ('+_epDM(r.fg)+')':''):'sin guía')+(r.placa?' · '+_preE(r.placa):'')+(r.chofer?' · '+_preE(r.chofer):'')+'</div>');
+  if(r.docs&&r.docs.length) cm.push('<div><span class="chip c-verde">Docs rel.</span> '+r.docs.slice(0,4).map(function(x){ return (x.cm==='211'?'GR ':x.cm==='231'?'Pedido ':'Doc '+_preE(x.cm)+' ')+_preE(x.pe)+'-'+_preE(x.n)+(x.f?' ('+_epDM(x.f)+')':''); }).join(' · ')+'</div>');
+  var es=EMB.est&&EMB.est[r.k]; if(es&&(es.m||es.n)) cm.push('<div><span class="chip c-morado">Embudo (manual)</span> '+_preE(EMB_MOT[es.m]||'')+(es.n?' · '+_preE(es.n):'')+(es.por?' <span class="ep-u">'+_preE(es.por)+'</span>':'')+'</div>');
+  return '<div class="ep-card ep-k-'+r.ck+(r.alert?' ep-has-al':'')+'">'+
+    '<div class="ep-h"><div class="ep-t">Pedido <b>'+_preE(r.canal)+'</b> '+_preE(r.ped)+(code?' <span class="ep-u">· '+_preE(code)+'</span>':'')+'</div><span class="chip '+gc+'" title="Estatus según '+(r.src==='ESPE'?'el ESPE (SIG)':r.src==='TRANS'?'Tránsito (no está en el ESPE)':'Confirmaciones (referencial)')+'">'+_preE(r.lbl)+'</span></div>'+
+    '<div class="ep-m"><span>📅 '+_epDM(r.f)+(_epDH(r.fh)?' · estatus '+_preE(_epDH(r.fh)):'')+'</span>'+(r.src!=='ESPE'?'<span class="chip c-gris" title="Este pedido no está en el ESPE">sin ESPE</span>':'')+'</div>'+
+    '<div class="ep-r"><span>👤 <b>'+_preE(r.cli||'—')+'</b></span>'+(r.dni?'<span>'+_preE(r.dni)+'</span>':'')+'</div>'+
+    '<div class="ep-r ep-sm"><span>Vendedor: '+_preE(r.ven||'—')+'</span><span>C. costo: '+_preE(r.cc1)+'</span><span>'+_preE(r.dis||'—')+'</span></div>'+
+    '<div class="ep-amt">'+(r.imp!=null?(r.g==='ANU'?'<span style="color:#9ca3af;">'+_embS(r.imp)+'</span>':_embM(r.imp)):'<span style="color:#cbd5e1;">sin importe</span>')+(r.cats&&r.cats.length?' <span class="ep-u">'+_preE(r.cats.join(' · '))+'</span>':'')+'</div>'+
+    '<div class="ep-stages">'+st+'</div>'+
+    ((r.g==='OBS'||r.obs)?'<div class="ep-obs">'+(r.obsT?'<span class="chip '+(r.obsSS?'c-rojo':'c-amber')+'">'+_preE(r.obsT)+'</span> ':'')+_preE(r.obs)+(r.sg&&r.sg.pr&&r.g==='OBS'?' <span class="ep-u">· '+_preE(r.sg.pr)+'</span>':'')+'</div>':'')+
+    '<div class="ep-prod">'+prod+'</div>'+al+
+    (cm.length?'<details class="ep-cm"><summary>Otros drives y documentos ('+cm.length+')</summary>'+cm.join('')+'</details>':'')+'</div>';
 }
 function epRender(reset){
   if(!epVisible()) return; var tb=document.getElementById('ep-tb'); if(!tb) return;
-  if(reset) EP.lim=300;
+  if(reset) EP.lim=60;
   epEstadoSrc();
   var s=epSig(); if(s!==EP.sig||!EP.rows){ EP.rows=epBuild(); EP.sig=s; }
-  var rows=EP.rows;
+  var rows=EP.rows, ver=document.getElementById('ep-asof');
+  if(ver){ var mx=EMB.espeMax||''; ver.innerHTML=EMB.espe?('Estados del SIG actualizados al <b>'+(mx?mx.slice(8,10)+'/'+mx.slice(5,7)+'/'+mx.slice(0,4):'—')+'</b> (corte del ESPE)'+(EMB.src.espe?' · archivo del '+new Date(EMB.src.espe.mod).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')):'<span style="color:#b45309;">Falta el reporte ESPE (SIG)</span>'; }
   if(!rows.length){
     document.getElementById('ep-kpis').innerHTML=''; document.getElementById('ep-can').innerHTML=''; document.getElementById('ep-mas').innerHTML=''; document.getElementById('ep-n').textContent='';
     document.getElementById('ep-cov').innerHTML='';
-    tb.innerHTML='<tr><td colspan="12" style="color:#64748b;padding:14px;">'+(EMB.busyDrive?'⏳ Leyendo los archivos de Drive…':'Aún no hay datos cargados. Pulsa <b>☁️ Actualizar desde Drive</b> (si es la primera vez en este equipo, abre antes la pestaña 📦 Embudo Despacho → ⚙ Configurar Drive).')+'</td></tr>'; return; }
+    tb.innerHTML='<div style="color:#64748b;padding:14px;">'+(EMB.busyDrive?'⏳ Leyendo los archivos de Drive…':'Aún no hay datos cargados. Pulsa <b>☁️ Actualizar desde Drive</b> (si es la primera vez en este equipo, abre antes la pestaña 📦 Embudo Despacho → ⚙ Configurar Drive).')+'</div>'; return; }
   var d1=document.getElementById('ep-d1').value, d2=document.getElementById('ep-d2').value;
-  var q=_embN(document.getElementById('ep-q').value), qs=q?q.split(' ').filter(Boolean):[], canal=document.getElementById('ep-canal').value, estSel=document.getElementById('ep-est').value, dif=document.getElementById('ep-dif').checked;
-  // 1) filtros sin grupo (para KPIs y resumen)
-  var base=rows.filter(function(r){
+  var q=_embN(document.getElementById('ep-q').value), qs=q?q.split(' ').filter(Boolean):[];
+  var fcc=document.getElementById('ep-cc').value, fcan=document.getElementById('ep-canal').value, fcat=document.getElementById('ep-cat').value, fven=document.getElementById('ep-ven').value, fest=document.getElementById('ep-est').value;
+  // 1) universo: fecha + búsqueda libre (las listas desplegables se arman sobre esto)
+  var U=rows.filter(function(r){
     if(d1&&(!r.f||r.f<d1)) return false; if(d2&&(!r.f||r.f>d2)) return false;
-    if(canal&&r.canal!==canal) return false; if(estSel&&r.lbl!==estSel) return false; if(dif&&!r.dif) return false;
-    for(var i=0;i<qs.length;i++) if(r.blob.indexOf(qs[i])<0) return false; return true; });
-  // listas de canal y estatus (sobre el rango de fechas y búsqueda, para no perder opciones)
-  var cans={}, ests={}; rows.forEach(function(r){ if(d1&&(!r.f||r.f<d1)) return; if(d2&&(!r.f||r.f>d2)) return; cans[r.canal]=(cans[r.canal]||0)+1; ests[r.lbl]=(ests[r.lbl]||0)+1; });
-  var cs=document.getElementById('ep-canal'), cv=cs.value; cs.innerHTML='<option value="">Todos los canales</option>'+Object.keys(cans).sort().map(function(c){return '<option value="'+_preE(c)+'"'+(c===cv?' selected':'')+'>'+_preE(c)+' ('+cans[c]+')</option>';}).join('');
-  var es=document.getElementById('ep-est'), ev=es.value; es.innerHTML='<option value="">Todos los estatus</option>'+Object.keys(ests).sort(function(a,b){return ests[b]-ests[a];}).map(function(c){return '<option value="'+_preE(c)+'"'+(c===ev?' selected':'')+'>'+_preE(c)+' ('+ests[c]+')</option>';}).join('');
-  // 2) KPIs por grupo
-  var T={n:base.length}, TI={}; Object.keys(EP_G).forEach(function(g){ T[g]=0; TI[g]=0; });
-  base.forEach(function(r){ T[r.g]++; if(r.g!=='ANU'&&r.imp!=null) TI[r.g]+=r.imp; });
-  var kp='<div class="kpi k-blue" style="cursor:pointer;" onclick="epGrupo(\'\')" title="Quitar filtro de grupo"><div class="kl">Pedidos</div><div class="kv">'+T.n.toLocaleString('es-PE')+'</div></div>';
-  ['ENT','RUTA','PEND','OBS','REC','ANU'].forEach(function(g){ kp+='<div class="kpi '+EP_GK[g]+'" style="cursor:pointer;'+(EP.g===g?'outline:3px solid #1d4ed8;':'')+'" onclick="epGrupo(\''+g+'\')" title="Filtrar: '+EP_G[g]+'"><div class="kl">'+EP_G[g]+'</div><div class="kv">'+T[g].toLocaleString('es-PE')+'</div>'+(TI[g]>0?'<div class="kl" style="text-transform:none;font-weight:500;">'+_embS(TI[g])+'</div>':'')+'</div>'; });
-  if(T.SIN) kp+='<div class="kpi" style="cursor:pointer;'+(EP.g==='SIN'?'outline:3px solid #1d4ed8;':'')+'" onclick="epGrupo(\'SIN\')"><div class="kl">Sin estatus</div><div class="kv">'+T.SIN+'</div></div>';
-  document.getElementById('ep-kpis').innerHTML=kp;
-  // 3) lista
-  var lst=EP.g?base.filter(function(r){return r.g===EP.g;}):base;
-  lst=lst.slice().sort(function(a,b){ return a.f<b.f?1:a.f>b.f?-1:(a.ped<b.ped?1:-1); });
-  EP.vista=lst;
+    for(var i=0;i<qs.length;i++){ var t=qs[i]; if(/^\d+$/.test(t)){ var tz=t.replace(/^0+/,''), hit=false; for(var j=0;j<r.keys.length;j++){ var kk=r.keys[j]; if(kk===t||kk===tz||(t.length>=7&&kk.indexOf(t)===0)){ hit=true; break; } } if(!hit&&t.length>=7&&r.blob.indexOf(t)>=0) hit=true; if(!hit) return false; } else if(r.blob.indexOf(t)<0) return false; } return true; });
+  var m1={},m2={},m3={},m4={},m5={}; U.forEach(function(r){ m1[r.cc1]=(m1[r.cc1]||0)+1; m2[r.canal]=(m2[r.canal]||0)+1; (r.cats.length?r.cats:['SIN PRODUCTOS']).forEach(function(c){ m3[c]=(m3[c]||0)+1; }); var v=r.ven||'(sin vendedor)'; m4[v]=(m4[v]||0)+1; m5[r.lbl]=(m5[r.lbl]||0)+1; });
+  _epOpts('ep-cc',m1,'Todos los centros de costo'); _epOpts('ep-canal',m2,'Todos los canales de venta'); _epOpts('ep-cat',m3,'Todas las categorías'); _epOpts('ep-ven',m4,'Todos los vendedores'); _epOpts('ep-est',m5,'Todos los estatus');
+  // 2) filtros de los desplegables
+  var base=U.filter(function(r){
+    if(fcc&&r.cc1!==fcc) return false; if(fcan&&r.canal!==fcan) return false; if(fest&&r.lbl!==fest) return false;
+    if(fcat&&(r.cats.length?r.cats.indexOf(fcat)<0:fcat!=='SIN PRODUCTOS')) return false;
+    if(fven&&(r.ven||'(sin vendedor)')!==fven) return false; return true; });
+  // 3) chips con conteo
+  var C={'':base.length}; EP_CK.forEach(function(c){ if(c[0]) C[c[0]]=0; });
+  base.forEach(function(r){ C[r.ck]=(C[r.ck]||0)+1; if(r.alert) C.ALERT++; });
+  var TI={}; base.forEach(function(r){ if(r.g!=='ANU'&&r.imp!=null){ TI[r.ck]=(TI[r.ck]||0)+r.imp; TI['']=(TI['']||0)+r.imp; } });
+  document.getElementById('ep-kpis').innerHTML=EP_CK.map(function(c){ var k=c[0], on=(EP.g===k); return '<button class="ep-chip'+(on?' on':'')+(k==='ALERT'?' ep-chip-al':'')+(k==='OBS'?' ep-chip-ob':'')+'" onclick="epGrupo(\''+k+'\')"><b>'+(C[k]||0).toLocaleString('es-PE')+'</b> '+c[1]+(TI[k]>0&&k!=='ALERT'?'<small>'+_embS(TI[k])+'</small>':'')+'</button>'; }).join('');
+  var lst=EP.g?base.filter(function(r){ return EP.g==='ALERT'?r.alert:r.ck===EP.g; }):base;
+  lst=lst.slice().sort(function(a,b){ return (b.alert-a.alert)||(a.f<b.f?1:a.f>b.f?-1:(a.ped<b.ped?1:-1)); });
+  if(!EP.g||EP.g==='ALERT'){} EP.vista=lst;
   var nEsp=0,nTr=0,nCf=0; lst.forEach(function(r){ if(r.src==='ESPE')nEsp++; else if(r.src==='TRANS')nTr++; else if(r.src==='CONF')nCf++; });
-  document.getElementById('ep-n').textContent=lst.length.toLocaleString('es-PE')+' pedido(s)'+(EP.g?' · grupo: '+EP_G[EP.g]:'')+' · estatus del ESPE: '+nEsp.toLocaleString('es-PE')+' · del Tránsito: '+nTr.toLocaleString('es-PE')+(nCf?' · de Confirmaciones (referencial): '+nCf.toLocaleString('es-PE'):'')+(lst.length>EP.lim?' · mostrando '+EP.lim:'');
-  var srcChip={ESPE:'<span class="chip c-verde" title="Estatus tomado del Reporte ESPE (SIG)">ESPE</span>',TRANS:'<span class="chip c-azul" title="El pedido no está en el ESPE: estatus del reporte de Tránsito">Tránsito</span>',CONF:'<span class="chip c-gris" title="Solo Gestión Confirmaciones: referencial, aún sin SIG ni tránsito">Confirm.*</span>'};
-  tb.innerHTML=lst.length?lst.slice(0,EP.lim).map(function(r){
-    var ob=r.obs?_preE(r.obs):'', ed=(r.age!=null&&r.g!=='ENT'&&r.g!=='ANU')?'<div style="color:#94a3b8;font-size:9.5px;">desde '+_epDM(r.fe)+' ('+r.age+' d)</div>':(r.fe&&r.src==='ESPE'?'<div style="color:#94a3b8;font-size:9.5px;">el '+_epDM(r.fe)+'</div>':'');
-    return '<tr><td style="white-space:nowrap;">'+_epDM(r.f)+'</td><td>'+_preE(r.canal)+'</td><td style="white-space:nowrap;"><b>'+_preE(r.ped)+'</b></td><td>'+_preE(r.cli||'—')+'</td><td>'+_preE(r.ven||'—')+'</td><td>'+_preE(r.dis||'—')+'</td>'+
-      '<td><span class="chip '+EP_GC[r.g]+'">'+_preE(r.lbl)+'</span> '+(srcChip[r.src]||'')+'</td><td style="max-width:200px;">'+ob+ed+'</td>'+
-      '<td style="text-align:right;">'+(r.imp!=null?(r.g==='ANU'?'<span style="color:#9ca3af;">'+_embS(r.imp)+'</span>':_embM(r.imp)):'<span style="color:#cbd5e1;">—</span>')+'</td>'+
-      '<td style="max-width:230px;" title="'+_preE(r.prod||'')+'">'+_preE((r.prod||'—').slice(0,110))+'</td>'+
-      '<td style="max-width:190px;">'+(r.tTxt?_preE(r.tTxt)+(r.dif?' <span class="chip c-rojo" title="El Tránsito dice «'+_preE(EP_G[r.tg]||r.tg)+'» pero el ESPE dice «'+_preE(r.lbl)+'». Manda el ESPE.">⚠ difiere</span>':''):'<span style="color:#cbd5e1;">—</span>')+'</td>'+
-      '<td style="max-width:160px;">'+(r.cTxt?_preE(r.cTxt):'<span style="color:#cbd5e1;">—</span>')+'</td></tr>'; }).join('')
-    :'<tr><td colspan="12" style="color:#64748b;padding:14px;">Ningún pedido coincide con los filtros.</td></tr>';
-  document.getElementById('ep-mas').innerHTML=lst.length>EP.lim?'<button class="btn btn-o" onclick="epMas()">Ver 300 más ('+(lst.length-EP.lim).toLocaleString('es-PE')+' restantes)</button>':'';
-  // 4) resumen por canal
-  var CN={}; base.forEach(function(r){ var a=CN[r.canal]||(CN[r.canal]={k:r.canal,n:0,ENT:0,RUTA:0,PEND:0,OBS:0,REC:0,ANU:0,SIN:0}); a.n++; a[r.g]++; });
+  document.getElementById('ep-n').textContent=lst.length.toLocaleString('es-PE')+' pedido(s)'+(EP.g?' · filtro: '+(EP_CK.filter(function(c){return c[0]===EP.g;})[0]||['',''])[1]:'')+' · estatus del ESPE: '+nEsp.toLocaleString('es-PE')+(nTr?' · del Tránsito (no están en el ESPE): '+nTr.toLocaleString('es-PE'):'')+(nCf?' · de Confirmaciones (referencial): '+nCf.toLocaleString('es-PE'):'')+(lst.length>EP.lim?' · mostrando '+EP.lim:'');
+  tb.innerHTML=lst.length?lst.slice(0,EP.lim).map(epCard).join(''):'<div style="color:#64748b;padding:14px;">Ningún pedido coincide con los filtros.</div>';
+  document.getElementById('ep-mas').innerHTML=lst.length>EP.lim?'<button class="btn btn-o" onclick="epMas()">Ver 60 más ('+(lst.length-EP.lim).toLocaleString('es-PE')+' restantes)</button>':'';
+  // 4) resumen por canal de venta
+  var CN={}; base.forEach(function(r){ var a=CN[r.canal]||(CN[r.canal]={k:r.canal,n:0,ENT:0,RUTA:0,PEND:0,OBS:0,REC:0,ANU:0,SIN:0,AL:0}); a.n++; a[r.g]++; if(r.alert) a.AL++; });
+  var T={n:base.length,ENT:0,RUTA:0,PEND:0,OBS:0,REC:0,ANU:0,SIN:0,AL:0}; base.forEach(function(r){ T[r.g]++; if(r.alert) T.AL++; });
   var ccel=function(n){ return n?'<td style="text-align:right;"><b>'+n+'</b></td>':'<td style="text-align:right;color:#cbd5e1;">·</td>'; };
   var cr=Object.keys(CN).map(function(k){return CN[k];}).sort(function(a,b){return b.n-a.n;});
-  document.getElementById('ep-can').innerHTML=cr.map(function(a){ return '<tr><td>'+_preE(a.k)+'</td><td style="text-align:right;"><b>'+a.n+'</b></td>'+ccel(a.ENT)+ccel(a.RUTA)+ccel(a.PEND)+ccel(a.OBS)+ccel(a.REC)+ccel(a.ANU)+'</tr>'; }).join('')+
-    '<tr style="background:#f1f5f9;font-weight:700;"><td>TOTAL</td><td style="text-align:right;">'+T.n+'</td>'+ccel(T.ENT)+ccel(T.RUTA)+ccel(T.PEND)+ccel(T.OBS)+ccel(T.REC)+ccel(T.ANU)+'</tr>';
+  document.getElementById('ep-can').innerHTML=cr.map(function(a){ return '<tr><td>'+_preE(a.k)+'</td><td style="text-align:right;"><b>'+a.n+'</b></td>'+ccel(a.ENT)+ccel(a.RUTA)+ccel(a.PEND)+ccel(a.OBS)+ccel(a.REC)+ccel(a.ANU)+ccel(a.AL)+'</tr>'; }).join('')+
+    '<tr style="background:#f1f5f9;font-weight:700;"><td>TOTAL</td><td style="text-align:right;">'+T.n+'</td>'+ccel(T.ENT)+ccel(T.RUTA)+ccel(T.PEND)+ccel(T.OBS)+ccel(T.REC)+ccel(T.ANU)+ccel(T.AL)+'</tr>';
   // 5) cobertura
-  var mx=EMB.espeMax||'', sinE=EMB.espe?0:1, post=base.filter(function(r){return r.src!=='ESPE'&&mx&&r.f>mx;}).length, dd=base.filter(function(r){return r.dif;}).length;
-  document.getElementById('ep-cov').innerHTML=EMB.espe?('Reporte ESPE al corte <b>'+_epDM(mx)+'</b>'+(post?' · <span style="color:#b45309;">'+post+' pedido(s) son posteriores al corte (su estatus sale de Tránsito/Confirmaciones) → baja un ESPE más reciente</span>':'')+(dd?' · <span style="color:#b91c1c;">'+dd+' pedido(s) donde el Tránsito discrepa del ESPE</span> (manda el ESPE)':'')):
+  var mx2=EMB.espeMax||'', post=base.filter(function(r){return r.src!=='ESPE'&&mx2&&r.f>mx2;}).length, sinE=base.filter(function(r){return r.alert&&r.al.some(function(a){return a.kd==='sig';});}).length;
+  document.getElementById('ep-cov').innerHTML=EMB.espe?('Centro de costo = <b>Dsc. Cos1</b> del ESPE · canal de venta = <b>Dsc. Cos2</b>'+(post?' · <span style="color:#b45309;">'+post+' pedido(s) posteriores al corte (su estatus sale de Tránsito/Confirmaciones) → baja un ESPE más reciente</span>':'')+(sinE?' · <span style="color:#b45309;">'+sinE+' pedido(s) de los drives aún sin carga en el ESPE</span>':'')+(C.ALERT?' · <span style="color:#b91c1c;">'+C.ALERT+' pedido(s) con diferencias entre el ESPE/RPTR y los drives</span> (manda el ESPE)':'')):
     '<span style="color:#b45309;">⚠ Falta el <b>Reporte ESPE (SIG)</b> en la carpeta de Drive: mientras tanto el estatus sale del reporte de Tránsito.</span>';
 }
 function epExportar(){
   var l=EP.vista||[]; if(!l.length){ alert('No hay pedidos en la lista.'); return; }
-  var rows=l.map(function(r){ return [r.f,r.canal,r.ped,r.cli,r.ven,r.dis,r.lbl,EP_G[r.g],({ESPE:'ESPE (SIG)',TRANS:'Tránsito',CONF:'Confirmaciones (ref.)'})[r.src]||'',r.obs,r.fe||'',r.age!=null?r.age:'',r.imp!=null?r.imp:'',r.prod||'',r.tTxt,r.dif?'SÍ':'',r.cTxt]; });
+  var rows=l.map(function(r){ var dd=function(k){ var d=r.dr[k]; return d?(_epTit(d.e||d.b)+(d.fd?' · desp. '+_epDM(d.fd):'')+(d.tr?' · '+d.tr:'')+(d.pl?' · '+d.pl:'')):''; };
+    return [r.f,r.canal,r.cc1,r.ped,r.cli,r.dni,r.ven,r.dis,r.lbl,EP_G[r.g],r.obsT,({ESPE:'ESPE (SIG)',TRANS:'Tránsito',CONF:'Confirmaciones (ref.)'})[r.src]||'',r.obs,r.fh||r.fe||'',r.imp!=null?r.imp:'',
+      r.lines.map(function(x){return x.c+' '+x.d+(x.u?' ×'+x.u:'');}).join(' | ')||r.prod||'',r.cats.join(' / '),r.guia||r.gdoc||'',[r.placa,r.chofer].filter(Boolean).join(' · '),r.cTxt,dd('trans'),dd('data'),dd('base'),r.al.map(function(a){return a.t;}).join(' | ')]; });
   var f=[]; var q=document.getElementById('ep-q').value.trim(); if(q) f.push('Búsqueda: «'+q+'»'); var d1=document.getElementById('ep-d1').value, d2=document.getElementById('ep-d2').value; if(d1||d2) f.push('Fecha de venta '+(d1||'…')+' → '+(d2||'…'));
-  var c=document.getElementById('ep-canal').value; if(c) f.push('Canal: '+c); var e=document.getElementById('ep-est').value; if(e) f.push('Estatus: '+e); if(EP.g) f.push('Grupo: '+EP_G[EP.g]); if(document.getElementById('ep-dif').checked) f.push('Solo donde Tránsito discrepa del ESPE');
-  exportarExcelMerpes({datos:rows,cabeceras:['Fecha venta','Canal','N° Pedido','Cliente','Vendedor','Distrito','Estatus','Grupo','Fuente del estatus','Detalle del estatus','Fecha del estatus','Días en este estatus','Importe (S/)','Producto / SKU','Tránsito / guía (logística)','Tránsito discrepa del ESPE','Confirmación'],
-    titulo:'ESTATUS DE PEDIDOS',subtitulo:'Prioridad: ESPE (SIG) › Tránsito › Confirmaciones · ESPE al corte '+(EMB.espeMax||'—')+' · generado '+new Date().toLocaleString('es-PE'),
-    filtros:f.length?f.join(' · '):'Sin filtros',archivo:'Estatus_Pedidos_'+_preHoy(),sheetName:'Estatus',kpis:[{val:l.length,lbl:'Pedidos listados',color:'blue'}]});
+  [['ep-cc','Centro de costo'],['ep-canal','Canal'],['ep-cat','Categoría'],['ep-ven','Vendedor'],['ep-est','Estatus']].forEach(function(x){ var v=document.getElementById(x[0]).value; if(v) f.push(x[1]+': '+v); }); if(EP.g) f.push('Vista: '+((EP_CK.filter(function(c){return c[0]===EP.g;})[0]||['',EP.g])[1]));
+  exportarExcelMerpes({datos:rows,cabeceras:['Fecha venta','Canal de venta','Centro de costo','N° Pedido','Cliente','DNI / RUC','Vendedor','Distrito','Estatus','Grupo','Tipo de observado','Fuente del estatus','Detalle del estatus','Fecha del estatus','Importe (S/)','Productos / SKU','Categorías','Guía (RPTR / Docs)','Placa · chofer','Confirmaciones','Tránsito','Mybees','Base diaria','Alertas (diferencias ESPE vs drives)'],
+    titulo:'ESTATUS DE PEDIDOS',subtitulo:'Manda el ESPE (SIG) · ESPE al corte '+(EMB.espeMax||'—')+' · generado '+new Date().toLocaleString('es-PE'),
+    filtros:f.length?f.join(' · '):'Sin filtros',archivo:'Estatus_Pedidos_'+_preHoy(),sheetName:'Estatus',kpis:[{val:l.length,lbl:'Pedidos listados',color:'blue'},{val:l.filter(function(r){return r.alert;}).length,lbl:'Con alerta',color:'red'}]});
 }
 var _epInit=false;
 function epOnOpen(){
@@ -9794,14 +9971,14 @@ function preDash(){
 }
 // ---------- 📦 EMBUDO DESPACHO ----------
 function embDash(){
-  var hay=!!(typeof EMB!=='undefined'&&EMB.conf), d1=(document.getElementById('emb-d1')||{}).value, d2=(document.getElementById('emb-d2')||{}).value;
+  var hay=!!(typeof EMB!=='undefined'&&(EMB.conf||EMB.espe)), d1=(document.getElementById('emb-d1')||{}).value, d2=(document.getElementById('emb-d2')||{}).value;
   var T1=document.getElementById('emb-t-est'), T2=document.getElementById('emb-t-mot'), T3=document.getElementById('emb-t-ant');
   if(!hay||!d1||!d2||!document.getElementById('ed-dia')){ dvKill('ed'); [T1,T2,T3].forEach(function(t){ if(t) t.innerHTML=''; }); return; }
   var sel=document.getElementById('emb-canal'), filas=embAnalisis(d1,d2,sel?sel.value:''), C=DV.C;
-  var G={ENT:C.ok,RUTA:C.bl,OTL:C.tl,CPG:C.am,CCF:'#FBBF24',CNC:C.or,CRE:C.rd,REC:'#B91C1C',ANU:C.gy};
+  var G={ENT:C.ok,RUTA:C.bl,OTL:C.tl,CPG:C.am,CCF:'#FBBF24',CNC:C.or,OBS:'#DC2626',CRE:C.rd,REC:'#B91C1C',ANU:C.gy};
   var days={}, tot={}, impB={}; filas.forEach(function(r){ var o=days[r.o.f]||(days[r.o.f]={}); o[r.b]=(o[r.b]||0)+1; tot[r.b]=(tot[r.b]||0)+1; if(r.imp!=null) impB[r.b]=(impB[r.b]||0)+r.imp; });
   var dk=Object.keys(days).sort(), n=filas.length, LG={position:'bottom',labels:{font:{size:11},boxWidth:12}}, LR={position:'right',labels:{font:{size:11},boxWidth:12}};
-  var order=['ENT','RUTA','OTL','CPG','CCF','CNC','CRE','REC','ANU'];
+  var order=['ENT','RUTA','OTL','CPG','CCF','CNC','OBS','CRE','REC','ANU'];
   dvChart('ed-dia',{type:'bar',data:{labels:dk.map(function(d){return d.slice(8,10)+'/'+d.slice(5,7);}),datasets:order.filter(function(b){return tot[b];}).map(function(b){return {label:EMB_B[b],data:dk.map(function(d){return days[d][b]||0;}),backgroundColor:G[b],stack:'s',noLbl:true,borderRadius:0};})},
     options:{plugins:{legend:LG},scales:{x:{stacked:true,ticks:{font:{size:11}}},y:{stacked:true,beginAtZero:true,title:{display:true,text:'Pedidos'},ticks:{font:{size:11}}}}}},[]);
   var ob=order.filter(function(b){return tot[b];});
@@ -9810,7 +9987,7 @@ function embDash(){
   var cl=Object.keys(cn).sort(function(a,b){return cn[b].n-cn[a].n;}).slice(0,14);
   dvChart('ed-can',{type:'bar',data:{labels:cl.map(function(c){return _dvCut(c,20)+' ('+cn[c].n+')';}),datasets:[{data:cl.map(function(c){return Math.round(cn[c].g/cn[c].n*100);}),backgroundColor:cl.map(function(c){var p=cn[c].g/cn[c].n; return p>=.85?C.ok:p>=.6?C.am:C.rd;}),borderRadius:3}]},
     options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,max:110,ticks:{font:{size:11},callback:function(v){return v<=100?v+'%':'';}}},y:{ticks:{font:{size:11}}}},layout:{padding:{right:34}}}},[_dvBar()]);
-  var pe=filas.filter(function(r){return r.b==='CPG'||r.b==='CCF'||r.b==='CNC';}), mo={}, an={'0-1 días':{n:0,i:0},'2-3 días':{n:0,i:0},'4-7 días':{n:0,i:0},'8-15 días':{n:0,i:0},'16+ días':{n:0,i:0}};
+  var pe=filas.filter(function(r){return r.b==='CPG'||r.b==='CCF'||r.b==='CNC'||r.b==='OBS';}), mo={}, an={'0-1 días':{n:0,i:0},'2-3 días':{n:0,i:0},'4-7 días':{n:0,i:0},'8-15 días':{n:0,i:0},'16+ días':{n:0,i:0}};
   pe.forEach(function(r){ var l=r.mot.t, x=mo[l]||(mo[l]={n:0,i:0,a:0,g:0,c:r.mot.c}); x.n++; x.a+=r.age; if(r.age>=3) x.g++; if(r.imp!=null) x.i+=r.imp;
     var k=r.age<=1?'0-1 días':r.age<=3?'2-3 días':r.age<=7?'4-7 días':r.age<=15?'8-15 días':'16+ días'; an[k].n++; if(r.imp!=null) an[k].i+=r.imp; });
   var mk=Object.keys(mo).sort(function(a,b){return mo[b].n-mo[a].n;}), mc=[C.gy,C.rd,C.or,C.am,C.bl,C.pu];
