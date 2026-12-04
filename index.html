@@ -1762,7 +1762,7 @@ tr.pk-r-riesgo{background:#fffbeb;box-shadow:inset 4px 0 0 #d97706;}
   <button class="btn btn-p" id="ep-btn" onclick="embActualizar()">☁️ Actualizar desde Drive</button>
   <button class="btn btn-g" onclick="epExportar()">⬇ Excel (lo que ves)</button>
   <button class="btn btn-o" onclick="epLimpiar()">✖ Limpiar filtros</button>
-  <span class="chip c-gris" id="ep-ver">Estatus v46</span>
+  <span class="chip c-gris" id="ep-ver">Estatus v47</span>
   <span id="ep-asof" style="font-size:11px;color:#334155;"></span>
 </div>
 <div id="ep-msg" style="font-size:11px;font-weight:700;margin-bottom:6px;"></div>
@@ -8998,7 +8998,7 @@ function embParseEspe(rows){
   for(i=0;i<Math.min(rows.length,25);i++){ u=(rows[i]||[]).map(_embN); if(u.indexOf('NUMERO')>=0&&u.indexOf('MONTO')>=0&&u.indexOf('ESTADO')>=0){ h=i; break; } }
   if(h<0) return null;
   u=rows[h].map(_embN);
-  c={n:_embCol(u,/^NUMERO$/),m:_embCol(u,/^MONTO$/),e:_embCol(u,/^ESTADO$/),o:_embCol(u,/^OBSERVACION$/),s:_embCol(u,/^SUB ESTADO$/),fd:_embCol(u,/^F\.DOCUM$/),fe:_embCol(u,/^F\.ESTADO$/),en:_embCol(u,/^ENTIDAD$/),ru:_embCol(u,/^RUC$/),rs:_embCol(u,/^RAZON SOCIAL$/),ve:_embCol(u,/^VENDEDOR$/),di:_embCol(u,/^DISTRITO$/),cc:_embCol(u,/^DSC\. ?COS2$/),fv:_embCol(u,/^F\.VENTA$/),pr:_embCol(u,/^PROPIEDAD$/),c1:_embCol(u,/^DSC\. ?COS1$/),fh:_embCol(u,/^FEC\.ESTADO$/),fp:_embCol(u,/^F\.PROG\.?$/),nm:_embCol(u,/^NUMERO$/)};   // v43: + datos para la pestaña Estatus de Pedidos · v45: + Propiedad, Centro de costo 1, Fec.Estado, F.Prog.
+  c={n:_embCol(u,/^NUMERO$/),m:_embCol(u,/^MONTO$/),e:_embCol(u,/^ESTADO$/),o:_embCol(u,/^OBSERVACION$/),s:_embCol(u,/^SUB ESTADO$/),fd:_embCol(u,/^F\.DOCUM$/),fe:_embCol(u,/^F\.ESTADO$/),en:_embCol(u,/^ENTIDAD$/),ru:_embCol(u,/^RUC$/),rs:_embCol(u,/^RAZON SOCIAL$/),ve:_embCol(u,/^VENDEDOR$/),di:_embCol(u,/^DISTRITO$/),cc:_embCol(u,/^DSC\. ?COS2$/),fv:_embCol(u,/^F\.VENTA$/),pr:_embCol(u,/^PROPIEDAD$/),c1:_embCol(u,/^DSC\. ?COS1$/),fh:_embCol(u,/^FEC\.ESTADO$/),fp:_embCol(u,/^F\.PROG\.?$/),nm:_embCol(u,/^NUMERO$/),cv:_embCol(u,/^C\.VEND$/)};   // v43: + datos para la pestaña Estatus de Pedidos · v45: + Propiedad, Centro de costo 1, Fec.Estado, F.Prog.
   if(c.n<0||c.m<0||c.e<0) return null;
   var acc={}, mx='', r, row, p, d, st, ob, imp, fe, fd, a;
   for(r=h+1;r<rows.length;r++){
@@ -9009,14 +9009,14 @@ function embParseEspe(rows){
     d={st:st,ob:ob,i:imp,k:(fe||fd||''),sb:c.s>=0?String(row[c.s]==null?'':row[c.s]).trim():'',en:c.en>=0?String(row[c.en]==null?'':row[c.en]).trim():'',
     fe:fe,fd:fd,ru:c.ru>=0?String(row[c.ru]==null?'':row[c.ru]).trim():'',cli:c.rs>=0?String(row[c.rs]==null?'':row[c.rs]).trim():'',ve:c.ve>=0?String(row[c.ve]==null?'':row[c.ve]).trim():'',
     di:c.di>=0?String(row[c.di]==null?'':row[c.di]).trim():'',cc:c.cc>=0?String(row[c.cc]==null?'':row[c.cc]).trim():'',fv:c.fv>=0?String(row[c.fv]==null?'':row[c.fv]).trim():'',
-    pr:c.pr>=0?String(row[c.pr]==null?'':row[c.pr]).trim():'',c1:c.c1>=0?String(row[c.c1]==null?'':row[c.c1]).trim():'',fh:c.fh>=0?String(row[c.fh]==null?'':row[c.fh]).trim():'',fp:c.fp>=0?_embF(row[c.fp]):''};
+    pr:c.pr>=0?String(row[c.pr]==null?'':row[c.pr]).trim():'',c1:c.c1>=0?String(row[c.c1]==null?'':row[c.c1]).trim():'',fh:c.fh>=0?String(row[c.fh]==null?'':row[c.fh]).trim():'',fp:c.fp>=0?_embF(row[c.fp]):'',cv:c.cv>=0?String(row[c.cv]==null?'':row[c.cv]).trim():''};
     (acc[p]||(acc[p]=[])).push(d);
   }
   var out={}, n=0;
   Object.keys(acc).forEach(function(p){
     var L=acc[p], vivos=L.filter(function(x){return x.st!=='ANULADO';}), U=vivos.length?vivos:L, best=U[0], i2, tot=0;
     for(i2=0;i2<U.length;i2++){ tot+=U[i2].i; if(U[i2].k>=best.k) best=U[i2]; }
-    out[p]={p:p,i:Math.round(tot*100)/100,st:best.st,ob:best.ob,sb:best.sb,en:best.en,nd:L.length,fe:best.fe,fd:best.fd,ru:best.ru,cli:best.cli,ve:best.ve,di:best.di,cc:best.cc,fv:best.fv,pr:best.pr,c1:best.c1,fh:best.fh,fp:best.fp}; n++;
+    out[p]={p:p,i:Math.round(tot*100)/100,st:best.st,ob:best.ob,sb:best.sb,en:best.en,nd:L.length,fe:best.fe,fd:best.fd,ru:best.ru,cli:best.cli,ve:best.ve,di:best.di,cc:best.cc,fv:best.fv,pr:best.pr,c1:best.c1,fh:best.fh,fp:best.fp,cv:best.cv}; n++;
   });
   if(!n) return null;
   out.__max=mx; return out;
@@ -9024,7 +9024,7 @@ function embParseEspe(rows){
 // v43 — REPORTE RPTR (SIG): una fila por línea de pedido → productos, guía, placa y chofer por N° de pedido (sin ceros a la izquierda)
 function embParseRptr(rows){
   var h=_embHdr(rows,['NUMERO','CODIGO','UNIDADES']); if(h<0) return null;
-  var u=rows[h].map(_embN), c={n:_embCol(u,/^NUMERO$/),c:_embCol(u,/^CODIGO$/),d:_embCol(u,/^DESCRIPCION$/),u:_embCol(u,/^UNIDADES$/),sg:_embCol(u,/^SERIE GUIA$/),ng:_embCol(u,/^N. ?GUIA$/),fg:_embCol(u,/^FECHA GUIA$/),pl:_embCol(u,/^PLACA$/),ch:_embCol(u,/^CHOFER$/)};
+  var u=rows[h].map(_embN), c={n:_embCol(u,/^NUMERO$/),c:_embCol(u,/^CODIGO$/),d:_embCol(u,/^DESCRIPCION$/),u:_embCol(u,/^UNIDADES$/),sg:_embCol(u,/^SERIE GUIA$/),ng:_embCol(u,/^N. ?GUIA$/),fg:_embCol(u,/^FECHA GUIA$/),pl:_embCol(u,/^PLACA$/),ch:_embCol(u,/^CHOFER$/),as:_embCol(u,/^DNI ASESOR$/),na:_embCol(u,/^NOMBRE ASESOR$/)};
   if(c.n<0||c.c<0) return null;
   var out={}, r, row, p, o, cod, n=0, g;
   for(r=h+1;r<rows.length;r++){
@@ -9033,7 +9033,7 @@ function embParseRptr(rows){
     cod=String(row[c.c]==null?'':row[c.c]).trim(); if(cod&&o.lines.length<12) o.lines.push({c:cod,d:c.d>=0?String(row[c.d]==null?'':row[c.d]).trim():'',u:c.u>=0?(parseFloat(row[c.u])||0):0});
     g=(c.sg>=0&&row[c.sg]!=null&&row[c.ng]!=null)?(String(row[c.sg]).trim()+'-'+_embPed(row[c.ng])):''; var fg=c.fg>=0?_embF(row[c.fg]):'';
     if(g&&g!=='-'){ if(/^09-/.test(g)){ o.guia=g; if(fg&&fg>o.fg) o.fg=fg; } else if(/^(01|03)-/.test(g)){ o.fac=g; o.ff=fg; } }   // v45: 09-xxxx = guía de remisión; 01-/03- = factura/boleta (no es guía)
-    if(c.pl>=0&&row[c.pl]) o.placa=String(row[c.pl]).trim(); if(c.ch>=0&&row[c.ch]) o.chofer=String(row[c.ch]).trim();
+    if(c.as>=0&&row[c.as]&&!o.asDni) o.asDni=String(row[c.as]).trim(); if(c.na>=0&&row[c.na]&&!o.asNom) o.asNom=String(row[c.na]).trim(); if(c.pl>=0&&row[c.pl]) o.placa=String(row[c.pl]).trim(); if(c.ch>=0&&row[c.ch]) o.chofer=String(row[c.ch]).trim();
   }
   return n?out:null;
 }
@@ -9452,6 +9452,14 @@ function _epIxK(kd){
   return EP.ixk[kd]={P:P,I:I,S:S};
 }
 function _epLk(kd,p,cands){ var x=_epIxK(kd); if(!x) return null; if(x.I[p]) return x.I[p]; if(p.length>=8) return null; for(var i=0;i<cands.length;i++){ if(cands[i]&&x.S[p+'|'+_embN(cands[i])]) return x.S[p+'|'+_embN(cands[i])]; } return null; }
+// directorio de vendedores: código/DNI (sin ceros) → nombre, armado con el ESPE (C.Vend/Vendedor) y el RPTR (DNI/Nombre asesor)
+function _epDirV(){
+  var sig=(EMB.loadedAt?EMB.loadedAt.getTime():0)+'|'+(EMB.espe?1:0)+(EMB.rptr?1:0); if(EP.dv&&EP.dv.sig===sig) return EP.dv.m;
+  var m={}, z=function(x){return String(x||'').trim().replace(/^0+/,'');};
+  if(EMB.espe) Object.keys(EMB.espe).forEach(function(p){ if(p==='__max') return; var s=EMB.espe[p]; if(s.cv&&s.ve&&!/^NO APLI/.test(_embN(s.ve))) m[z(s.cv)]=s.ve; });
+  if(EMB.rptr) Object.keys(EMB.rptr).forEach(function(p){ var o=EMB.rptr[p]; if(o.asDni&&o.asNom) m[z(o.asDni)]=o.asNom; });
+  EP.dv={sig:sig,m:m}; return m;
+}
 var EP_DRV={trans:'Tránsito',data:'Mybees (Excel Miguel)',base:'Base diaria'};
 function epBuild(){
   var E=EMB.espe||null, conf=EMB.conf||{}, L=EMB.log||{}, rows=[], uC={}, uL={}, P=epProd(), hoy=_preHoy(), ix=_embIdx(), fs=_embFalta(), mx=EMB.espeMax||'';
@@ -9485,6 +9493,10 @@ function epBuild(){
     r.guia=rp?(rp.guia||''):''; r.fg=rp?(rp.fg||''):''; r.fac=rp?(rp.fac||''):''; r.ff=rp?(rp.ff||''):''; r.placa=rp?(rp.placa||''):''; r.chofer=rp?(rp.chofer||''):'';
     r.docs=dc?dc.docs:[]; var gdoc=r.docs.filter(function(d){return d.cm==='211';})[0]; r.gdoc=gdoc?(gdoc.pe.replace(/^\d+-/,'')+'-'+gdoc.n):'';
     r.hasG=!!(r.guia||r.gdoc);
+    // vendedor: 1º ESPE · 2º nombre de asesor del RPTR · 3º directorio por código/DNI del vendedor (ESPE C.Vend o RPTR DNI asesor)
+    r.venSrc='ESPE'; if(!r.ven||/^NO APLI/.test(_embN(r.ven))){ var dv=_epDirV(), zz=function(x){return String(x||'').trim().replace(/^0+/,'');}, nv='', sv='';
+      if(rp&&rp.asNom){ nv=rp.asNom; sv='RPTR (nombre del asesor)'; } else if(sg&&sg.cv&&dv[zz(sg.cv)]){ nv=dv[zz(sg.cv)]; sv='código de vendedor del ESPE'; } else if(rp&&rp.asDni&&dv[zz(rp.asDni)]){ nv=dv[zz(rp.asDni)]; sv='DNI del asesor en el RPTR ('+zz(rp.asDni)+')'; }
+      if(nv){ r.ven=nv; r.venSrc=sv; } else { var cd=zz((sg&&sg.cv)||(rp&&rp.asDni)||''); if(cd){ r.ven='Cód. '+cd; r.venSrc='código sin nombre en los reportes'; } else r.venSrc=''; } }
     r.lines=[];
     if(rp&&rp.lines&&rp.lines.length){ r.lines=rp.lines.map(function(x){return {c:x.c,d:x.d,u:x.u};}); pt=rp.lines.slice(0,3).map(function(x){ return x.c+' '+String(x.d||'').slice(0,38)+(x.u?' ×'+x.u:''); }).join(' | ')+(rp.lines.length>3?' (+'+(rp.lines.length-3)+' más)':''); r.prodSrc='rptr'; }
     else if(pr&&pr.length){ r.lines=pr.map(function(x){return {c:String(x.cod||''),d:String(x.descrip||''),u:x.unid||0};}); pt=pr.slice(0,3).map(function(x){ return x.cod+' '+String(x.descrip||'').slice(0,38)+(x.unid?' ×'+x.unid:''); }).join(' | ')+(pr.length>3?' (+'+(pr.length-3)+' más)':''); r.prodSrc='obs'; }
@@ -9573,7 +9585,7 @@ function epCard(r){
       '<div class="ep-t">Pedido <b>'+_preE(r.canal)+'</b> '+_preE(r.ped)+(code?' <span class="ep-u">· '+_preE(code)+'</span>':'')+'</div>'+
       '<div class="ep-m"><span>📅 '+_epDM(r.f)+(_epDH(r.fh)?' · estatus '+_preE(_epDH(r.fh)):'')+'</span>'+(r.src!=='ESPE'?'<span class="chip c-gris" title="Este pedido no está en el ESPE">sin ESPE</span>':'')+'</div>'+
       '<div class="ep-r"><span>👤 <b>'+_preE(r.cli||'—')+'</b></span>'+(r.dni?'<span>'+_preE(r.dni)+'</span>':'')+'</div>'+
-      '<div class="ep-r ep-sm"><span>Vendedor: '+_preE(r.ven||'—')+'</span><span>C. costo: '+_preE(r.cc1)+'</span><span>'+_preE(r.dis||'—')+'</span></div>'+
+      '<div class="ep-r ep-sm"><span'+(r.venSrc&&r.venSrc!=='ESPE'?' title="Vendedor completado desde: '+_preE(r.venSrc)+'"':'')+'>Vendedor: '+_preE(r.ven||'—')+(r.venSrc&&r.venSrc!=='ESPE'?' <span class="ep-u">(RPTR)</span>':'')+'</span><span>C. costo: '+_preE(r.cc1)+'</span><span>'+_preE(r.dis||'—')+'</span></div>'+
     '</div>'+
     '<div class="ep-b"><div class="ep-amt">'+(r.imp!=null?(r.g==='ANU'?'<span style="color:#9ca3af;">'+_embS(r.imp)+'</span>':_embM(r.imp)):'<span style="color:#cbd5e1;">sin importe</span>')+(r.cats&&r.cats.length?' <span class="ep-u">'+_preE(r.cats.join(' · '))+'</span>':'')+'</div><div class="ep-prod">'+prod+'</div></div>'+
     '<div class="ep-c"><div class="ep-stages">'+st+'</div>'+obsB+'</div>'+
